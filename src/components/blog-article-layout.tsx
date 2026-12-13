@@ -66,12 +66,7 @@ export default function BlogArticleLayout({
 
   return (
     <main>
-      {/* 标题区 */}
-      <header className="shell grid head">
-        <h1 className="head__title">{title}</h1>
-      </header>
-
-      {/* Collapsible section navigator - mobile and desktop */}
+      {/* Collapsible section navigator - mobile and desktop - BEFORE TITLE */}
       {sections.length > 0 && (
         <div className="border-b border-border bg-background">
           {/* Mobile: sticky header */}
@@ -191,6 +186,11 @@ export default function BlogArticleLayout({
           </div>
         </div>
       )}
+
+      {/* 标题区 */}
+      <header className="shell grid head">
+        <h1 className="head__title">{title}</h1>
+      </header>
 
       {/* 三栏区 */}
       <div className="shell grid layout">
