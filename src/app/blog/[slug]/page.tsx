@@ -5,8 +5,8 @@ import path from 'path';
 // 静态导出（output: "export"）要求动态路由必须声明可预渲染的参数
 export const dynamicParams = false;
 
-// 从 public 目录读取 Markdown 文件
-const BLOG_DIR = '/Users/christurbo/Desktop/christurbo-m.github.io/public/blog';
+// 从 public 目录读取 Markdown 文件（process.cwd() 在构建时指向项目根目录）
+const BLOG_DIR = path.join(process.cwd(), 'public', 'blog');
 
 // 生成所有文章的 slug 列表
 export function generateStaticParams() {
