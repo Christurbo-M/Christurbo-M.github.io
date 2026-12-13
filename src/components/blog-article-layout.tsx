@@ -68,7 +68,7 @@ export default function BlogArticleLayout({
     <main>
       {/* Collapsible section navigator - mobile and desktop - BEFORE TITLE */}
       {sections.length > 0 && (
-        <div className="border-b border-border bg-background">
+        <div className="border-b border-border bg-background sticky" style={{ top: '84px', zIndex: '40', position: 'sticky' }}>
           {/* Mobile: sticky header */}
           <div className="md:hidden" style={{ top: '84px', position: 'sticky', zIndex: '40' }}>
             {/* Header button */}
@@ -95,7 +95,7 @@ export default function BlogArticleLayout({
               </svg>
             </button>
 
-            {/* Expanded menu - mobile only */}
+            {/* Expanded menu - mobile only - with animation */}
             <div
               className="border-t border-border overflow-hidden transition-all duration-300 ease-out"
               style={{
@@ -118,7 +118,7 @@ export default function BlogArticleLayout({
                   }`}
                   style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
                 >
-                  <span style={{ color: 'var(--color-fg-3)' }}>{section.number}</span>
+                  <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                   <span>{section.title}</span>
                 </button>
               ))}
@@ -126,7 +126,7 @@ export default function BlogArticleLayout({
           </div>
 
           {/* Desktop: shell-based layout */}
-          <div className="hidden md:block shell" style={{ position: 'sticky', top: '84px', zIndex: '40', backgroundColor: 'var(--background)' }}>
+          <div className="hidden md:block shell" style={{ position: 'static', zIndex: '40' }}>
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
@@ -151,16 +151,13 @@ export default function BlogArticleLayout({
               </svg>
             </button>
 
-            {/* Dropdown menu - desktop view - overlays content */}
-            {expandedMenu && (
-              <div
-                className="absolute left-0 right-0 border-t border-border bg-background overflow-hidden transition-all duration-300 ease-out"
-                style={{
-                  top: 'calc(100% - 1px)',
-                  maxHeight: `${sections.length * 56}px`,
-                  width: '100%',
-                }}
-              >
+            {/* Dropdown menu - desktop view - overlays content with animation */}
+            <div
+              className="border-t border-border overflow-hidden transition-all duration-300 ease-out"
+              style={{
+                maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
+              }}
+            >
               {sections.map((section) => (
                 <button
                   key={section.id}
@@ -177,12 +174,11 @@ export default function BlogArticleLayout({
                   }`}
                   style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
                 >
-                  <span style={{ color: 'var(--color-fg-3)' }}>{section.number}</span>
+                  <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                   <span>{section.title}</span>
                 </button>
               ))}
             </div>
-            )}
           </div>
         </div>
       )}
