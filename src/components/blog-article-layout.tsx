@@ -156,13 +156,16 @@ export default function BlogArticleLayout({
               </svg>
             </button>
 
-            {/* Dropdown menu - desktop view */}
-            <div
-              className="border-t border-border overflow-hidden transition-all duration-300 ease-out"
-              style={{
-                maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
-              }}
-            >
+            {/* Dropdown menu - desktop view - overlays content */}
+            {expandedMenu && (
+              <div
+                className="absolute left-0 right-0 border-t border-border bg-background overflow-hidden transition-all duration-300 ease-out"
+                style={{
+                  top: 'calc(100% - 1px)',
+                  maxHeight: `${sections.length * 56}px`,
+                  width: '100%',
+                }}
+              >
               {sections.map((section) => (
                 <button
                   key={section.id}
