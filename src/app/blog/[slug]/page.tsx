@@ -97,15 +97,27 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
   // 解析 HTML
   const { marked } = require('marked');
-  const html = marked.parse(body);
+  const rawHtml: string = marked.parse(body);
 
-  // 提取 h2 标题生成目录
-  const headings = html.match(/<h2>(.*?)<\/h2>/g) || [];
-  const sections = headings.map((heading: string, index: number) => {
-    const id = `section-${index + 1}`;
-    const number = (index + 1).toString().padStart(2, '0');
-    const title = heading.replace(/<h2>|<\/h2>/g, '');
-    return { id, number, title };
+  // 提取 h2 标题（marked 会生成带 id 属性的 h2，需要匹配 <h2 ...> 和 <h2>）
+  const h2Regex = /<h2[^>]*>(.*?)<\/h2>/g;
+  const sections: { id: string; number: string; title: string }[] = [];
+  let match: RegExpExecArray | null;
+  let sectionIndex = 0;
+  while ((match = h2Regex.exec(rawHtml)) !== null) {
+    sectionIndex++;
+    sections.push({
+      id: `section-${sectionIndex}`,
+      number: sectionIndex.toString().padStart(2, '0'),
+      title: match[1].replace(/<[^>]+>/g, ''), // 去掉内部可能的标签
+    });
+  }
+
+  // 将文章 HTML 里的 h2 注入 section-N id，使 TOC 锚点可跳转
+  let counter = 0;
+  const html = rawHtml.replace(/<h2[^>]*>/g, () => {
+    counter++;
+    return `<h2 id="section-${counter}">`;
   });
 
   return (
