@@ -1,6 +1,7 @@
 'use client';
 
 import '@/styles/blog-article.css';
+import { useState } from 'react';
 
 interface BlogSection {
   id: string;
@@ -25,12 +26,48 @@ export default function BlogArticleLayout({
   children,
   metadata,
 }: BlogArticleProps) {
+  const [selectedSection, setSelectedSection] = useState('');
+
+  const handleSectionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const sectionId = e.target.value;
+    setSelectedSection(sectionId);
+    if (sectionId) {
+      const element = document.getElementById(sectionId);
+      element?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
   return (
     <main>
       {/* 标题区 */}
       <header className="shell grid head">
         <h1 className="head__title">{title}</h1>
       </header>
+
+      {/* Mobile: Section selector dropdown */}
+      {sections.length > 0 && (
+        <div className="md:hidden shell grid" style={{ paddingTop: 'var(--s16)', paddingBottom: 'var(--s16)' }}>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <select
+              value={selectedSection}
+              onChange={handleSectionChange}
+              className="w-full border border-border bg-background text-foreground px-4 py-3"
+              style={{
+                fontFamily: '"Anthropic Sans", sans-serif',
+                fontSize: '14px',
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              <option value="">选择章节...</option>
+              {sections.map((section) => (
+                <option key={section.id} value={section.id}>
+                  {section.number} {section.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
 
       {/* 三栏区 */}
       <div className="shell grid layout">
