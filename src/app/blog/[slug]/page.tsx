@@ -95,8 +95,35 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
     }
   }
 
-  // 解析 HTML
+  // 解析 HTML，配置 marked 使用 highlight.js 进行语法高亮
   const { marked } = require('marked');
+  const hljs = require('highlight.js');
+
+  // 配置 marked 使用 highlight.js 进行语法高亮
+  marked.setOptions({
+    pedantic: false,
+    gfm: true,
+    breaks: false,
+  });
+
+  // 注册自定义代码块渲染器，添加语言标签和高亮
+  marked.use({
+    renderer: {
+      code(token: { text: string; lang?: string }) {
+        const lang = token.lang || 'plaintext';
+        let highlighted = token.text;
+
+        if (lang && hljs.getLanguage(lang)) {
+          highlighted = hljs.highlight(token.text, { language: lang }).value;
+        } else {
+          highlighted = hljs.highlightAuto(token.text).value;
+        }
+
+        return `<div class="code-block" data-language="${lang}"><pre><code class="hljs language-${lang}">${highlighted}</code></pre></div>`;
+      },
+    },
+  });
+
   const rawHtml: string = marked.parse(body);
 
   // 提取 h2 标题（marked 会生成带 id 属性的 h2，需要匹配 <h2 ...> 和 <h2>）

@@ -224,19 +224,113 @@
   color: var(--color-fg);
 }
 
+/* Code block wrapper with language label */
+.code-block {
+  position: relative;
+  margin: var(--s32) 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.code-block[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: var(--s12);
+  left: var(--s16);
+  font-family: "Anthropic Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(248, 248, 242, 0.5);
+  z-index: 10;
+  pointer-events: none;
+}
+
 .article pre {
   background: #1a1a1a;
   color: #f8f8f2;
   padding: var(--s24);
-  border-radius: 8px;
-  overflow-x: auto;
-  margin: var(--s32) 0;
+  padding-top: calc(var(--s24) + 24px);
+  border-radius: 0;
+  margin: 0;
+  overflow: hidden;
+  overflow-y: auto;
+  max-height: 500px;
+}
+
+.article pre::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.article pre::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.article pre::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.article pre::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Firefox scrollbar */
+.article pre {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.05);
 }
 
 .article pre code {
   background: transparent;
   padding: 0;
   color: inherit;
+  font-family: "Anthropic Mono", monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  display: block;
+}
+
+/* Syntax highlighting colors */
+.hljs {
+  background: transparent;
+  color: #f8f8f2;
+}
+
+.hljs-string,
+.hljs-literal {
+  color: #e6db74;
+}
+
+.hljs-number,
+.hljs-attr {
+  color: #ae81ff;
+}
+
+.hljs-title,
+.hljs-attr,
+.hljs-variable {
+  color: #a6e22e;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal {
+  color: #f92672;
+}
+
+.hljs-comment {
+  color: #75715e;
+}
+
+.hljs-function .hljs-title {
+  color: #a6e22e;
+}
+
+.hljs-params {
+  color: #fd971f;
 }
 
 /* 右栏：≥1280 落在第 11-12 栏，与正文同排并吸顶；更窄时变成正文上方的一行 */

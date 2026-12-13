@@ -187,19 +187,6 @@ export default function BlogArticleLayout({
           </div>
         </div>
       )}
-                  <span style={{ color: 'var(--color-fg-3)' }}>{section.number}</span>
-                  <span>{section.title}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 标题区 */}
-      <header className="shell grid head">
-        <h1 className="head__title">{title}</h1>
-      </header>
 
       {/* 三栏区 */}
       <div className="shell grid layout">
