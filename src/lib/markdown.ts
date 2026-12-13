@@ -63,38 +63,9 @@ function parseFrontmatter(content: string): { frontmatter: Frontmatter; body: st
   return { frontmatter, body };
 }
 
-// Get the content directory path - works for both dev and build
-// We use a path that works relative to where this module is loaded from
+// Get the blog directory - same location as [slug]/page.tsx uses
 function getContentDir(): string {
-  // 尝试多个可能的路径
-  const candidates = [
-    path.join(__dirname, '..', '..', 'content', 'blog'),      // .next/server/app/blog/[slug]/../../../content/blog
-    path.join(__dirname, '..', '..', '..', 'content', 'blog'), // .next/server/app/blog/[slug]/../../../../content/blog
-    path.join(__dirname, 'content', 'blog'),                  // .next/server/app/blog/[slug]/content/blog
-    path.join(__dirname, '..', 'content', 'blog'),            // .next/server/app/blog/[slug]/../content/blog
-  ];
-
-  for (const dir of candidates) {
-    if (fs.existsSync(dir)) {
-      return dir;
-    }
-  }
-
-  // 最后的备选：使用项目根目录
-  // 在 Next.js 构建中，process.cwd() 可能不可靠，但我们可以尝试
-  const cwdCandidates = [
-    path.join(process.cwd(), 'src', 'content', 'blog'),
-    path.join(process.cwd(), 'content', 'blog'),
-  ];
-
-  for (const dir of cwdCandidates) {
-    if (fs.existsSync(dir)) {
-      return dir;
-    }
-  }
-
-  // 如果都失败了，返回第一个候选（虽然可能不存在）
-  return candidates[0];
+  return path.join(process.cwd(), 'public', 'blog');
 }
 
 // Parse a single markdown file
