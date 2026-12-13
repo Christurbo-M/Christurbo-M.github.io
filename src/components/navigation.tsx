@@ -73,7 +73,7 @@ export default function Navigation() {
 
           {/* Logo: left on mobile, center on desktop */}
           <div className="md:absolute md:left-1/2 md:transform md:-translate-x-1/2">
-            <Link href="/" className="font-bold tracking-tight text-foreground" style={{ fontFamily: '"Anthropic Sans", sans-serif', fontSize: '28px', fontWeight: '700' }}>
+            <Link href="/" className="font-bold tracking-tight text-foreground" style={{ fontFamily: '"Anthropic Serif", serif', fontSize: '28px', fontWeight: '700' }}>
               Christurbo
             </Link>
           </div>
@@ -124,7 +124,7 @@ export default function Navigation() {
             <Link
               href="/"
               className="font-bold tracking-tight text-foreground"
-              style={{ fontFamily: '"Anthropic Sans", sans-serif', fontSize: '28px', fontWeight: '700' }}
+              style={{ fontFamily: '"Anthropic Serif", serif', fontSize: '28px', fontWeight: '700' }}
               onClick={() => setMenuOpen(false)}
             >
               Christurbo
