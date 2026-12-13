@@ -180,6 +180,14 @@
   --sidebar-accent-foreground: #faf9f5;
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  /* 设计 token - 深色模式 */
+  --color-bg: oklch(0.145 0 0);
+  --color-fg: #faf9f5;
+  --color-fg-body: #e0ded4;
+  --color-fg-3: oklch(0.708 0 0);
+  --color-fg-4: oklch(0.502 0 0);
+  --color-border: oklch(1 0 0 / 10%);
 }
 
 @layer base {
