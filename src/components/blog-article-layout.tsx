@@ -75,7 +75,7 @@ export default function BlogArticleLayout({
       {sections.length > 0 && (
         <div className="border-b border-border bg-background" style={{ position: 'relative', zIndex: '40' }}>
           {/* Mobile: sticky header, Desktop: regular */}
-          <div className="md:shell md:grid" style={{ top: '84px', position: 'sticky', zIndex: '40' }} className="md:sticky md:top-0 md:z-40">
+          <div className="md:shell md:grid" style={{ top: '84px', position: 'sticky', zIndex: '40' }}>
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
