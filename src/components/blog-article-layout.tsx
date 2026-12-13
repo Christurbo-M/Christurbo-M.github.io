@@ -68,14 +68,14 @@ export default function BlogArticleLayout({
     <main>
       {/* Collapsible section navigator - mobile and desktop - BEFORE TITLE */}
       {sections.length > 0 && (
-        <div className="border-b border-border bg-background sticky" style={{ top: '84px', zIndex: '40', position: 'relative' }}>
-          {/* Mobile: sticky header */}
+        <div className="border-b border-border bg-background" style={{ position: 'fixed', top: '84px', left: 0, right: 0, zIndex: '40', paddingLeft: 'var(--nav-pad-x, 80px)', paddingRight: 'var(--nav-pad-x, 80px)' }}>
+          {/* Mobile: fixed header */}
           <div className="md:hidden">
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
-              className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-muted/50 transition-colors"
-              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
+              className="w-full flex items-center justify-between py-4 text-left hover:bg-muted/50 transition-colors"
+              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 0, paddingRight: 0 }}
             >
               <span className="flex items-center gap-4">
                 <span style={{ color: 'var(--color-fg-3)' }}>{currentSection?.number || sections[0]?.number}</span>
@@ -103,6 +103,8 @@ export default function BlogArticleLayout({
                   top: 'calc(100% - 1px)',
                   maxHeight: `${sections.length * 56}px`,
                   width: '100%',
+                  paddingLeft: 'var(--nav-pad-x, 24px)',
+                  paddingRight: 'var(--nav-pad-x, 24px)',
                 }}
               >
                 {sections.map((section) => (
@@ -114,7 +116,7 @@ export default function BlogArticleLayout({
                       const element = document.getElementById(section.id);
                       element?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className={`w-full flex items-center gap-4 px-6 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
+                    className={`w-full flex items-center gap-4 px-0 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
                       selectedSection === section.id
                         ? 'bg-muted text-foreground'
                         : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
@@ -129,13 +131,13 @@ export default function BlogArticleLayout({
             )}
           </div>
 
-          {/* Desktop: shell-based layout */}
-          <div className="hidden md:block shell" style={{ position: 'relative' }}>
+          {/* Desktop: fixed header */}
+          <div className="hidden md:block">
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
               className="w-full flex items-center justify-between py-4 text-left hover:bg-muted/50 transition-colors"
-              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
+              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 0, paddingRight: 0 }}
             >
               <span className="flex items-center gap-4">
                 <span style={{ color: 'var(--color-fg-3)' }}>{currentSection?.number || sections[0]?.number}</span>
@@ -163,6 +165,8 @@ export default function BlogArticleLayout({
                   top: 'calc(100% - 1px)',
                   maxHeight: `${sections.length * 56}px`,
                   width: '100%',
+                  paddingLeft: 'var(--nav-pad-x, 80px)',
+                  paddingRight: 'var(--nav-pad-x, 80px)',
                 }}
               >
                 {sections.map((section) => (
@@ -174,7 +178,7 @@ export default function BlogArticleLayout({
                       const element = document.getElementById(section.id);
                       element?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className={`w-full flex items-center gap-4 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
+                    className={`w-full flex items-center gap-4 px-0 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
                       selectedSection === section.id
                         ? 'bg-muted text-foreground'
                         : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
