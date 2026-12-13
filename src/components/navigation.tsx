@@ -6,15 +6,21 @@ import ThemeToggle from '@/components/theme-toggle';
 
 export default function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
 
   // Lock body scroll when menu is open
   useEffect(() => {
     if (menuOpen) {
       document.body.style.overflow = 'hidden';
+      setMenuVisible(true);
     } else {
       document.body.style.overflow = '';
+      // Delay hiding to allow fade-out animation
+      const timer = setTimeout(() => {
+        setMenuVisible(false);
+      }, 300);
+      return () => clearTimeout(timer);
     }
-    return () => { document.body.style.overflow = ''; };
   }, [menuOpen]);
 
   const buttonStyle = {
@@ -94,9 +100,11 @@ export default function Navigation() {
       </nav>
 
       {/* Mobile full-screen menu overlay */}
-      {menuOpen && (
+      {menuVisible && (
         <div
-          className="fixed inset-0 z-[100] bg-background flex flex-col"
+          className={`fixed inset-0 z-[100] bg-background flex flex-col ${
+            menuOpen ? 'animate-in fade-in' : 'animate-out fade-out'
+          } duration-300`}
           style={{ paddingLeft: '24px', paddingRight: '24px' }}
         >
           {/* Overlay header */}
