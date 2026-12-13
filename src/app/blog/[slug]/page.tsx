@@ -109,18 +109,23 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   // 注册自定义代码块渲染器，添加语言标签和高亮
   marked.use({
     renderer: {
-      code(token: { text?: string; raw?: string; lang?: string }) {
-        const lang = token.lang || 'plaintext';
-        const codeText = token.text || token.raw || '';
-        let highlighted = codeText;
+      code(token: any) {
+        try {
+          const lang = (token.lang || 'plaintext').toString().trim();
+          const codeText = String(token.text || token.raw || token.code || '');
+          let highlighted = codeText;
 
-        if (lang && hljs.getLanguage(lang)) {
-          highlighted = hljs.highlight(codeText, { language: lang }).value;
-        } else {
-          highlighted = hljs.highlightAuto(codeText).value;
+          if (lang && hljs.getLanguage(lang)) {
+            highlighted = hljs.highlight(codeText, { language: lang }).value;
+          } else if (codeText) {
+            highlighted = hljs.highlightAuto(codeText).value;
+          }
+
+          return `<div class="code-block" data-language="${lang}"><pre><code class="hljs language-${lang}">${highlighted}</code></pre></div>`;
+        } catch (err) {
+          console.error('Code highlighting error:', err, token);
+          return `<div class="code-block"><pre><code>${String(token.text || token.raw || token.code || '')}</code></pre></div>`;
         }
-
-        return `<div class="code-block" data-language="${lang}"><pre><code class="hljs language-${lang}">${highlighted}</code></pre></div>`;
       },
     },
   });
