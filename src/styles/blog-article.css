@@ -1,0 +1,275 @@
+/* ============================================================
+   Blog Article Layout - 按照参考实现的三栏布局
+   ============================================================ */
+
+/* 标题区 */
+.head {
+  padding-top: var(--page-top);
+  padding-bottom: var(--s64);
+}
+
+.head__title {
+  grid-column: 1 / -1;
+  margin: 0 auto;
+  max-width: 45ch;
+  font-family: "Anthropic Sans", "Noto Sans SC", sans-serif;
+  font-weight: 600;
+  font-size: clamp(25px, 25px + 11 * (100vw - 480px) / 880, 36px);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  text-align: left;
+  color: var(--color-fg);
+}
+
+@media (min-width: 768px) {
+  .head__title {
+    text-align: center;
+  }
+}
+
+/* 三栏区 */
+.layout {
+  align-items: start;
+  padding-bottom: var(--s96);
+}
+
+/* 左栏 TOC：只占前 2 栏，≥1440 才出现 */
+.toc {
+  grid-column: 1 / span 2;
+  grid-row: 1;
+  display: none;
+  position: sticky;
+  top: calc(var(--nav-h) + var(--s32));
+  max-height: calc(100dvh - var(--nav-h) - var(--s64));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 1440px) {
+  .toc {
+    display: block;
+  }
+}
+
+.toc__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s16);
+  padding: var(--s12) 0;
+  border-top: 1px solid var(--color-border);
+  text-decoration: none;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.54;
+  letter-spacing: 0.01em;
+  transition: color 0.2s ease-out;
+}
+
+.toc__num {
+  font-family: "Anthropic Mono", monospace;
+  color: var(--color-fg-3);
+  flex: 0 0 2.2ch;
+  text-transform: uppercase;
+}
+
+.toc__text {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-fg);
+}
+
+.toc__list:hover .toc__item:not(:hover) .toc__num,
+.toc__list:hover .toc__item:not(:hover) .toc__text {
+  color: var(--color-fg-4);
+}
+
+/* 正文：<768 铺满 4 栏，768-1279 从第 3 栏起 8 栏，≥1280 从第 4 栏起 6 栏 */
+.article {
+  grid-column: 1 / span 4;
+  grid-row: 2;
+  width: 100%;
+  max-width: var(--reading-max-width);
+  justify-self: center;
+}
+
+@media (min-width: 768px) {
+  .article {
+    grid-column: 3 / span 8;
+  }
+}
+
+@media (min-width: 1280px) {
+  .article {
+    grid-column: 4 / span 6;
+    grid-row: 1;
+  }
+}
+
+.article p {
+  margin: 0;
+  font-family: "Anthropic Serif", "Noto Serif SC", serif;
+  font-size: clamp(16px, 16px + 1 * (100vw - 480px) / 880, 17px);
+  line-height: 1.53;
+  color: var(--color-fg-body);
+  text-wrap: pretty;
+}
+
+.article p + p {
+  margin-top: var(--s20);
+}
+
+.article h2 {
+  margin: var(--s48) 0 var(--s24);
+  font-family: "Anthropic Sans", "Noto Sans SC", sans-serif;
+  font-weight: 600;
+  font-size: clamp(22px, 22px + 6 * (100vw - 480px) / 880, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+  text-wrap: pretty;
+  scroll-margin-top: calc(var(--nav-h) + var(--s64));
+}
+
+.article h2 + p {
+  margin-top: 0;
+}
+
+.article a:not(.plain) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.article a:not(.plain):hover {
+  color: var(--color-fg-3);
+}
+
+.article ul {
+  list-style: disc;
+  list-style-position: inside;
+  margin: var(--s16) 0;
+  padding: 0;
+}
+
+.article li {
+  margin: var(--s16) 0;
+  font-family: "Anthropic Serif", "Noto Serif SC", serif;
+  font-size: clamp(16px, 16px + 1 * (100vw - 480px) / 880, 17px);
+  line-height: 1.53;
+  color: var(--color-fg-body);
+}
+
+.article strong {
+  color: var(--color-fg);
+}
+
+/* 右栏：≥1280 落在第 11-12 栏，与正文同排并吸顶；更窄时变成正文上方的一行 */
+.rail {
+  grid-column: 1 / span 4;
+  grid-row: 1;
+  align-self: start;
+}
+
+@media (min-width: 768px) {
+  .rail {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1280px) {
+  .rail {
+    grid-column: 11 / span 2;
+    margin-block: 0;
+  }
+}
+
+/* 元信息 */
+.meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: var(--s16);
+  margin: 0;
+}
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .meta {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 1fr;
+    margin-block: 0;
+  }
+}
+
+.meta__item {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-content: start;
+  row-gap: var(--s12);
+  padding-block: var(--s12);
+  border-top: 1px solid var(--color-border);
+  font-size: 13px;
+  line-height: 1.54;
+  letter-spacing: 0.01em;
+}
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .meta__item {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+    row-gap: var(--s4);
+    padding-block: var(--s12) var(--s16);
+  }
+
+  .meta__value {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.meta__label {
+  color: var(--color-fg);
+  margin: 0;
+}
+
+.meta__value {
+  color: var(--color-fg-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s12);
+  margin: 0;
+}
+
+.meta__value a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.meta__value a:hover {
+  color: var(--color-fg);
+}
+
+/* 间距定义（之前在 token 中，这里补充上来） */
+:root {
+  --s4: 4px;
+  --s8: 8px;
+  --s12: 12px;
+  --s16: 16px;
+  --s20: 20px;
+  --s24: 24px;
+  --s32: 32px;
+  --s48: 48px;
+  --s64: 64px;
+  --s80: 80px;
+  --s96: 96px;
+}
