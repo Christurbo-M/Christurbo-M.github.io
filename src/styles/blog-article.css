@@ -119,6 +119,7 @@
   line-height: 1.53;
   color: var(--color-fg-body);
   text-wrap: pretty;
+  font-weight: 500;
 }
 
 .article p + p {
@@ -165,6 +166,7 @@
   font-size: clamp(16px, 16px + 1 * (100vw - 480px) / 880, 17px);
   line-height: 1.53;
   color: var(--color-fg-body);
+  font-weight: 500;
 }
 
 .article strong {
