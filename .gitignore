@@ -7,12 +7,8 @@ out/
 build/
 dist/
 
-# Next.js cache
-.next/
-
 # TypeScript
 *.tsbuildinfo
-tsconfig.tsbuildinfo
 
 # Environment files
 .env
@@ -29,7 +25,6 @@ tsconfig.tsbuildinfo
 .DS_Store
 
 # Logs
-logs/
 *.log
 
 # Debug
@@ -40,13 +35,6 @@ pnpm-debug.log*
 
 # Coverage
 coverage/
-
-# Public assets that are generated
-public/sites/
-
-# Templates and references
-ai-website-cloner-template/
-reference/
 
 # Misc
 .vercel/
