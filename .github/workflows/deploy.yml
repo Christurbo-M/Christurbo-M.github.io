@@ -23,6 +23,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: List output directory
+        run: ls -la out/ || echo "out/ directory not found"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -41,5 +44,4 @@ jobs:
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
         id: deployment
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+
