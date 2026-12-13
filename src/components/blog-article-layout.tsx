@@ -131,7 +131,7 @@ export default function BlogArticleLayout({
           </div>
 
           {/* Desktop: shell-based layout */}
-          <div className="hidden md:block shell" style={{ position: 'relative', zIndex: '40' }}>
+          <div className="hidden md:block shell" style={{ position: 'sticky', top: '84px', zIndex: '40', backgroundColor: 'var(--background)' }}>
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
