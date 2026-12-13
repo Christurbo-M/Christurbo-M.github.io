@@ -39,11 +39,10 @@
   grid-column: 1 / span 2;
   grid-row: 1;
   display: none;
-  position: sticky;
-  top: calc(var(--nav-h) + var(--s32));
-  max-height: calc(100dvh - var(--nav-h) - var(--s64));
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  position: static;
+  max-height: none;
+  overflow-y: visible;
+  overscroll-behavior: auto;
 }
 
 @media (min-width: 1440px) {
