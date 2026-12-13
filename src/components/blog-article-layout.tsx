@@ -60,15 +60,6 @@ export default function BlogArticleLayout({
       });
     };
   }, [sections]);
-
-  const handleSectionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const sectionId = e.target.value;
-    setSelectedSection(sectionId);
-    if (sectionId) {
-      const element = document.getElementById(sectionId);
-      element?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
   return (
     <main>
       {/* 标题区 */}
@@ -76,28 +67,44 @@ export default function BlogArticleLayout({
         <h1 className="head__title">{title}</h1>
       </header>
 
-      {/* Mobile: Section selector dropdown */}
+      {/* Mobile: Horizontal section navigator */}
       {sections.length > 0 && (
-        <div className="md:hidden shell grid" style={{ paddingTop: 'var(--s16)', paddingBottom: 'var(--s16)' }}>
-          <div style={{ gridColumn: '1 / -1' }}>
-            <select
-              value={selectedSection}
-              onChange={handleSectionChange}
-              className="w-full border border-border bg-background text-foreground px-4 py-3"
-              style={{
-                fontFamily: '"Anthropic Sans", sans-serif',
-                fontSize: '14px',
-                borderRadius: '4px',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="">选择章节...</option>
-              {sections.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {section.number} {section.title}
-                </option>
-              ))}
-            </select>
+        <div
+          className="md:hidden border-b border-border bg-background sticky"
+          style={{ top: '84px', zIndex: '40', overflowX: 'auto', overflowY: 'hidden' }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              gap: '0',
+              paddingLeft: 'var(--nav-pad-x, 24px)',
+              paddingRight: 'var(--nav-pad-x, 24px)',
+            }}
+          >
+            {sections.map((section, index) => (
+              <button
+                key={section.id}
+                onClick={() => {
+                  setSelectedSection(section.id);
+                  const element = document.getElementById(section.id);
+                  element?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className={`flex-shrink-0 flex items-center gap-2 px-4 py-3 border-b-2 transition-colors ${
+                  selectedSection === section.id
+                    ? 'border-b-foreground text-foreground'
+                    : 'border-b-transparent text-foreground/60 hover:text-foreground'
+                }`}
+                style={{
+                  fontFamily: '"Anthropic Mono", monospace',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <span style={{ color: 'var(--color-fg-3)' }}>{section.number}</span>
+                <span>{section.title}</span>
+              </button>
+            ))}
           </div>
         </div>
       )}
