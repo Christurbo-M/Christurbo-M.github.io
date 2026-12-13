@@ -109,14 +109,15 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   // 注册自定义代码块渲染器，添加语言标签和高亮
   marked.use({
     renderer: {
-      code(token: { text: string; lang?: string }) {
+      code(token: { text?: string; raw?: string; lang?: string }) {
         const lang = token.lang || 'plaintext';
-        let highlighted = token.text;
+        const codeText = token.text || token.raw || '';
+        let highlighted = codeText;
 
         if (lang && hljs.getLanguage(lang)) {
-          highlighted = hljs.highlight(token.text, { language: lang }).value;
+          highlighted = hljs.highlight(codeText, { language: lang }).value;
         } else {
-          highlighted = hljs.highlightAuto(token.text).value;
+          highlighted = hljs.highlightAuto(codeText).value;
         }
 
         return `<div class="code-block" data-language="${lang}"><pre><code class="hljs language-${lang}">${highlighted}</code></pre></div>`;
