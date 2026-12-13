@@ -7,6 +7,9 @@ out/
 build/
 dist/
 
+# Generated type definitions
+next-env.d.ts
+
 # TypeScript
 *.tsbuildinfo
 
@@ -38,3 +41,7 @@ coverage/
 
 # Misc
 .vercel/
+
+# Claude Code / AI agent configs (auto-generated)
+AGENTS.md
+CLAUDE.md

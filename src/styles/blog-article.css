@@ -171,6 +171,73 @@
   color: var(--color-fg);
 }
 
+/* Markdown 渲染的额外样式 */
+.article h3 {
+  margin: var(--s32) 0 var(--s16);
+  font-family: "Anthropic Sans", "Noto Sans SC", sans-serif;
+  font-weight: 600;
+  font-size: clamp(18px, 18px + 4 * (100vw - 480px) / 880, 22px);
+  line-height: 1.33;
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+  text-wrap: pretty;
+  scroll-margin-top: calc(var(--nav-h) + var(--s64));
+}
+
+.article h4 {
+  margin: var(--s24) 0 var(--s12);
+  font-family: "Anthropic Sans", "Noto Sans SC", sans-serif;
+  font-weight: 600;
+  font-size: clamp(16px, 16px + 2 * (100vw - 480px) / 880, 18px);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--color-fg);
+  text-wrap: pretty;
+}
+
+.article figure {
+  margin: var(--s32) 0;
+}
+
+.article img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: var(--s24) 0;
+}
+
+.article blockquote {
+  border-left: 4px solid var(--color-border);
+  margin: var(--s32) 0;
+  padding: var(--s16) var(--s24);
+  font-style: italic;
+  color: var(--color-fg-3);
+}
+
+.article code {
+  font-family: "Anthropic Mono", monospace;
+  background: rgba(128, 128, 128, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: var(--color-fg);
+}
+
+.article pre {
+  background: #1a1a1a;
+  color: #f8f8f2;
+  padding: var(--s24);
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: var(--s32) 0;
+}
+
+.article pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
 /* 右栏：≥1280 落在第 11-12 栏，与正文同排并吸顶；更窄时变成正文上方的一行 */
 .rail {
   grid-column: 1 / span 4;

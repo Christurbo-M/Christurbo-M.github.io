@@ -1,22 +1,24 @@
 import Link from 'next/link';
+import { getAllBlogPosts } from '@/lib/markdown';
+
+// 静态导出要求动态路由必须声明可预渲染的参数
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  const posts = getAllBlogPosts();
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 export default function BlogPage() {
-  const articles = [
-    {
-      slug: 'anthropic-design-inspiration',
-      title: 'Anthropic 的设计灵感',
-      excerpt: '探索现代科技公司网站背后的优雅设计原则。',
-      date: '2026年12月13日',
-      category: '设计',
-    },
-    {
-      slug: 'nextjs-tailwind-setup',
-      title: 'Next.js 配合 Tailwind CSS 的设置',
-      excerpt: '创建现代网页开发环境的完整指南。',
-      date: '2026年12月10日',
-      category: '开发',
-    },
-  ];
+  const posts = getAllBlogPosts();
+
+  const articles = posts.map((post) => ({
+    slug: post.slug,
+    title: post.frontmatter.title,
+    excerpt: post.frontmatter.excerpt || '',
+    date: post.frontmatter.date,
+    category: post.frontmatter.category,
+  }));
 
   return (
     <main className="px-8 md:px-12 py-8 md:py-12">
