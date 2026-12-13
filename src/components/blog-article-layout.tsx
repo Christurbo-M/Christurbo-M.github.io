@@ -27,12 +27,15 @@ export default function BlogArticleLayout({
   metadata,
 }: BlogArticleProps) {
   const [selectedSection, setSelectedSection] = useState('');
+  const [expandedMenu, setExpandedMenu] = useState(false);
+
+  const currentSection = sections.find((s) => s.id === selectedSection);
 
   // Track which section is in view
   useEffect(() => {
     const observerOptions = {
       root: null,
-      rootMargin: '-80px 0px -66% 0px', // Start detecting from nav height, bottom at 66% from top
+      rootMargin: '-80px 0px -66% 0px',
       threshold: 0,
     };
 
@@ -60,6 +63,7 @@ export default function BlogArticleLayout({
       });
     };
   }, [sections]);
+
   return (
     <main>
       {/* 标题区 */}
@@ -67,45 +71,57 @@ export default function BlogArticleLayout({
         <h1 className="head__title">{title}</h1>
       </header>
 
-      {/* Mobile: Horizontal section navigator */}
+      {/* Mobile: Collapsible section navigator */}
       {sections.length > 0 && (
-        <div
-          className="md:hidden border-b border-border bg-background sticky"
-          style={{ top: '84px', zIndex: '40', overflowX: 'auto', overflowY: 'hidden' }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              gap: '0',
-              paddingLeft: 'var(--nav-pad-x, 24px)',
-              paddingRight: 'var(--nav-pad-x, 24px)',
-            }}
+        <div className="md:hidden border-b border-border bg-background sticky" style={{ top: '84px', zIndex: '40' }}>
+          {/* Header button */}
+          <button
+            onClick={() => setExpandedMenu(!expandedMenu)}
+            className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-muted/50 transition-colors"
+            style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
           >
-            {sections.map((section, index) => (
-              <button
-                key={section.id}
-                onClick={() => {
-                  setSelectedSection(section.id);
-                  const element = document.getElementById(section.id);
-                  element?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className={`flex-shrink-0 flex items-center gap-2 px-4 py-3 border-b-2 transition-colors ${
-                  selectedSection === section.id
-                    ? 'border-b-foreground text-foreground'
-                    : 'border-b-transparent text-foreground/60 hover:text-foreground'
-                }`}
-                style={{
-                  fontFamily: '"Anthropic Mono", monospace',
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <span style={{ color: 'var(--color-fg-3)' }}>{section.number}</span>
-                <span>{section.title}</span>
-              </button>
-            ))}
-          </div>
+            <span className="flex items-center gap-4">
+              <span style={{ color: 'var(--color-fg-3)' }}>{currentSection?.number || sections[0]?.number}</span>
+              <span className="text-foreground">{currentSection?.title || sections[0]?.title}</span>
+            </span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              className={`transition-transform ${expandedMenu ? 'rotate-180' : ''}`}
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          {/* Expanded menu */}
+          {expandedMenu && (
+            <div className="border-t border-border">
+              {sections.map((section) => (
+                <button
+                  key={section.id}
+                  onClick={() => {
+                    setSelectedSection(section.id);
+                    setExpandedMenu(false);
+                    const element = document.getElementById(section.id);
+                    element?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className={`w-full flex items-center gap-4 px-6 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
+                    selectedSection === section.id
+                      ? 'bg-muted text-foreground'
+                      : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
+                  }`}
+                  style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
+                >
+                  <span style={{ color: 'var(--color-fg-3)' }}>{section.number}</span>
+                  <span>{section.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
