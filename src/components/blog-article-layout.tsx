@@ -93,7 +93,7 @@ export default function BlogArticleLayout({
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.5"
-                className={`transition-transform duration-300 md:hidden ${expandedMenu ? 'rotate-180' : ''}`}
+                className={`transition-transform duration-300 ${expandedMenu ? 'rotate-180' : ''}`}
                 style={{ transitionProperty: 'transform', transitionDuration: '300ms', transitionTimingFunction: 'ease-out' }}
               >
                 <polyline points="6 9 12 15 18 9" />
