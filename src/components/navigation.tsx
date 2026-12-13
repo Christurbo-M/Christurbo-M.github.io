@@ -36,7 +36,19 @@ export default function Navigation() {
   return (
     <>
       <nav className="border-b border-border bg-background sticky top-0 z-50" style={{ height: '84px' }}>
-        <div className="h-full flex items-center justify-between" style={{ paddingLeft: '80px', paddingRight: '80px' }}>
+        <div className="h-full flex items-center justify-between" style={{ paddingLeft: 'var(--nav-pad-x, 80px)', paddingRight: 'var(--nav-pad-x, 80px)' }}>
+          <style>{`
+            @media (max-width: 768px) {
+              :root {
+                --nav-pad-x: 24px;
+              }
+            }
+            @media (min-width: 769px) {
+              :root {
+                --nav-pad-x: 80px;
+              }
+            }
+          `}</style>
 
           {/* Desktop: Left Navigation — hidden on mobile */}
           <div className="hidden md:flex items-center gap-4">
