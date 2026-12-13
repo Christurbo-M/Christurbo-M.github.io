@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Christurbo - 个人网站",
+  title: "Christurbo",
   description: "Personal portfolio and blog",
 };
 
