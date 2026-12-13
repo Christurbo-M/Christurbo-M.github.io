@@ -69,7 +69,7 @@ export default function BlogArticleLayout({
             )}
 
             {metadata?.topics && metadata.topics.length > 0 && (
-              <div className="meta__item hidden md:block">
+              <div className="meta__item meta__item--topics">
                 <dt className="meta__label">标签</dt>
                 <dd className="meta__value">
                   {metadata.topics.map((topic) => (
