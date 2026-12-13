@@ -114,10 +114,10 @@ export default function Navigation() {
       {/* Mobile full-screen menu overlay */}
       {menuVisible && (
         <div
-          className={`fixed inset-0 z-[100] bg-background flex flex-col ${
+          className={`fixed inset-0 z-[100] flex flex-col ${
             menuOpen ? 'animate-in fade-in' : 'animate-out fade-out'
           } duration-300`}
-          style={{ paddingLeft: '24px', paddingRight: '24px' }}
+          style={{ paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#1a1a1a' }}
         >
           {/* Overlay header */}
           <div className="flex items-center justify-between" style={{ height: '84px', borderBottom: `1px solid var(--border)` }}>
