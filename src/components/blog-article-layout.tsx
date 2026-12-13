@@ -68,7 +68,7 @@ export default function BlogArticleLayout({
     <main>
       {/* Mobile: Collapsible section navigator - always at top */}
       {sections.length > 0 && (
-        <div className="md:hidden border-b border-border bg-background sticky relative" style={{ top: '84px', zIndex: '40' }}>
+        <div className="md:hidden border-b border-border bg-background sticky" style={{ top: '84px', zIndex: '40' }}>
           {/* Header button */}
           <button
             onClick={() => setExpandedMenu(!expandedMenu)}
@@ -93,48 +93,34 @@ export default function BlogArticleLayout({
             </svg>
           </button>
 
-          {/* Expanded menu with animation - overlays content */}
-          {expandedMenu && (
-            <div
-              className="absolute top-full left-0 right-0 border-t border-border bg-background overflow-hidden transition-all duration-300 ease-out"
-              style={{
-                animation: 'slideDown 300ms ease-out',
-              }}
-            >
-              <style>{`
-                @keyframes slideDown {
-                  from {
-                    opacity: 0;
-                    transform: translateY(-10px);
-                  }
-                  to {
-                    opacity: 1;
-                    transform: translateY(0);
-                  }
-                }
-              `}</style>
-              {sections.map((section) => (
-                <button
-                  key={section.id}
-                  onClick={() => {
-                    setSelectedSection(section.id);
-                    setExpandedMenu(false);
-                    const element = document.getElementById(section.id);
-                    element?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={`w-full flex items-center gap-4 px-6 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
-                    selectedSection === section.id
-                      ? 'bg-muted text-foreground'
-                      : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
-                  }`}
-                  style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
-                >
-                  <span style={{ color: 'var(--color-fg-3)' }}>{section.number}</span>
-                  <span>{section.title}</span>
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Expanded menu - overlays with expand/collapse animation */}
+          <div
+            className="border-t border-border overflow-hidden transition-all duration-300 ease-out"
+            style={{
+              maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
+            }}
+          >
+            {sections.map((section) => (
+              <button
+                key={section.id}
+                onClick={() => {
+                  setSelectedSection(section.id);
+                  setExpandedMenu(false);
+                  const element = document.getElementById(section.id);
+                  element?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className={`w-full flex items-center gap-4 px-6 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
+                  selectedSection === section.id
+                    ? 'bg-muted text-foreground'
+                    : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
+                }`}
+                style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
+              >
+                <span style={{ color: 'var(--color-fg-3)' }}>{section.number}</span>
+                <span>{section.title}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
