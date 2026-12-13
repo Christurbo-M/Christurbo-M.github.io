@@ -1,7 +1,7 @@
 'use client';
 
 import '@/styles/blog-article.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface BlogSection {
   id: string;
@@ -27,6 +27,39 @@ export default function BlogArticleLayout({
   metadata,
 }: BlogArticleProps) {
   const [selectedSection, setSelectedSection] = useState('');
+
+  // Track which section is in view
+  useEffect(() => {
+    const observerOptions = {
+      root: null,
+      rootMargin: '-80px 0px -66% 0px', // Start detecting from nav height, bottom at 66% from top
+      threshold: 0,
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setSelectedSection(entry.target.id);
+        }
+      });
+    }, observerOptions);
+
+    sections.forEach((section) => {
+      const element = document.getElementById(section.id);
+      if (element) {
+        observer.observe(element);
+      }
+    });
+
+    return () => {
+      sections.forEach((section) => {
+        const element = document.getElementById(section.id);
+        if (element) {
+          observer.unobserve(element);
+        }
+      });
+    };
+  }, [sections]);
 
   const handleSectionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const sectionId = e.target.value;
