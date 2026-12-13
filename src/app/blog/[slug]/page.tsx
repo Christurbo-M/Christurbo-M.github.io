@@ -1,5 +1,15 @@
 import BlogArticleLayout from '@/components/blog-article-layout';
 
+// 静态导出（output: "export"）要求动态路由必须声明可预渲染的参数
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return [
+    { slug: 'anthropic-design-inspiration' },
+    { slug: 'nextjs-tailwind-setup' },
+  ];
+}
+
 export default function BlogArticlePage() {
   const sections = [
     { id: 'section-1', number: '01', title: '设计理念' },
