@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import ThemeToggle from '@/components/theme-toggle';
 
 export default function Navigation() {
   const buttonStyle = {
@@ -46,6 +47,7 @@ export default function Navigation() {
 
         {/* Right Navigation */}
         <div className="flex items-center gap-4">
+          <ThemeToggle />
           <Link
             href="https://github.com/christurbo-m"
             target="_blank"
