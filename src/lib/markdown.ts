@@ -63,6 +63,40 @@ function parseFrontmatter(content: string): { frontmatter: Frontmatter; body: st
   return { frontmatter, body };
 }
 
+// Get the content directory path - works for both dev and build
+// We use a path that works relative to where this module is loaded from
+function getContentDir(): string {
+  // 尝试多个可能的路径
+  const candidates = [
+    path.join(__dirname, '..', '..', 'content', 'blog'),      // .next/server/app/blog/[slug]/../../../content/blog
+    path.join(__dirname, '..', '..', '..', 'content', 'blog'), // .next/server/app/blog/[slug]/../../../../content/blog
+    path.join(__dirname, 'content', 'blog'),                  // .next/server/app/blog/[slug]/content/blog
+    path.join(__dirname, '..', 'content', 'blog'),            // .next/server/app/blog/[slug]/../content/blog
+  ];
+
+  for (const dir of candidates) {
+    if (fs.existsSync(dir)) {
+      return dir;
+    }
+  }
+
+  // 最后的备选：使用项目根目录
+  // 在 Next.js 构建中，process.cwd() 可能不可靠，但我们可以尝试
+  const cwdCandidates = [
+    path.join(process.cwd(), 'src', 'content', 'blog'),
+    path.join(process.cwd(), 'content', 'blog'),
+  ];
+
+  for (const dir of cwdCandidates) {
+    if (fs.existsSync(dir)) {
+      return dir;
+    }
+  }
+
+  // 如果都失败了，返回第一个候选（虽然可能不存在）
+  return candidates[0];
+}
+
 // Parse a single markdown file
 export function parseMarkdownFile(filePath: string): {
   frontmatter: Frontmatter;
@@ -82,8 +116,15 @@ export function getAllBlogPosts(): {
   frontmatter: Frontmatter;
   slug: string;
 }[] {
-  const blogDir = path.join(process.cwd(), 'src', 'content', 'blog');
-  const files = fs.readdirSync(blogDir).filter((f: string) => f.endsWith('.md'));
+  const blogDir = getContentDir();
+  let files: string[] = [];
+
+  try {
+    files = fs.readdirSync(blogDir).filter((f: string) => f.endsWith('.md'));
+  } catch (e) {
+    console.error('Error reading blog directory:', blogDir, e);
+    return [];
+  }
 
   const posts = files
     .map((file: string) => {
@@ -115,7 +156,7 @@ export function getBlogPostBySlug(slug: string): {
   frontmatter: Frontmatter;
   html: string;
 } | null {
-  const blogDir = path.join(process.cwd(), 'src', 'content', 'blog');
+  const blogDir = getContentDir();
   const filePath = path.join(blogDir, `${slug}.md`);
 
   if (!fs.existsSync(filePath)) {
