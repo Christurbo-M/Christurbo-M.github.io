@@ -99,7 +99,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const { marked } = require('marked');
   const hljs = require('highlight.js');
 
-  // 配置 marked 使用 highlight.js 进行语法高亮
+  // marked 18：mangle / headerIds 等旧选项已在 v9 移除，这里只留仍然有效的配置
   marked.setOptions({
     pedantic: false,
     gfm: true,
@@ -107,24 +107,31 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   });
 
   // 注册自定义代码块渲染器，添加语言标签和高亮
+  // marked 12+ 的 renderer.code 收到的是 token 对象：{ type, raw, lang, text }
+  const escapeHtml = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
   marked.use({
     renderer: {
-      code(token: any) {
-        try {
-          const lang = (token.lang || 'plaintext').toString().trim();
-          const codeText = String(token.text || token.raw || token.code || '');
-          let highlighted = codeText;
+      code(token: { text?: string; lang?: string; raw?: string }) {
+        const text = String(token?.text ?? token?.raw ?? '').replace(/\n$/, '');
+        const lang = (token?.lang || '').trim().split(/\s+/)[0] || 'plaintext';
 
-          if (lang && hljs.getLanguage(lang)) {
-            highlighted = hljs.highlight(codeText, { language: lang }).value;
-          } else if (codeText) {
-            highlighted = hljs.highlightAuto(codeText).value;
-          }
+        try {
+          // 已知语言走高亮；未标注语言（plaintext）只转义，避免目录树之类的文本被误判成代码
+          const highlighted =
+            lang !== 'plaintext' && hljs.getLanguage(lang)
+              ? hljs.highlight(text, { language: lang }).value
+              : lang !== 'plaintext'
+                ? hljs.highlightAuto(text).value
+                : escapeHtml(text);
 
           return `<div class="code-block" data-language="${lang}"><pre><code class="hljs language-${lang}">${highlighted}</code></pre></div>`;
         } catch (err) {
-          console.error('Code highlighting error:', err, token);
-          return `<div class="code-block"><pre><code>${String(token.text || token.raw || token.code || '')}</code></pre></div>`;
+          console.error('Code highlighting error:', err);
+          return `<div class="code-block" data-language="${lang}"><pre><code class="hljs language-${lang}">${escapeHtml(
+            text
+          )}</code></pre></div>`;
         }
       },
     },

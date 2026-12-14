@@ -403,8 +403,8 @@
   padding-top: calc(var(--s24) + 24px);
   border-radius: 0;
   margin: 0;
-  overflow: hidden;
-  overflow-y: auto;
+  /* 长代码行需要横向可滚动，用 hidden 会把超出的部分直接裁掉 */
+  overflow: auto;
   max-height: 500px;
 }
 

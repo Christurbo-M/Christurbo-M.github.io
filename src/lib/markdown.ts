@@ -76,7 +76,8 @@ export function parseMarkdownFile(filePath: string): {
 } {
   const content = fs.readFileSync(filePath, 'utf-8');
   const { frontmatter, body } = parseFrontmatter(content);
-  const html = marked.parse(body);
+  // marked 12+ 的 parse 可能返回 Promise（async 扩展），这里显式声明同步以收窄类型
+  const html = marked.parse(body, { async: false });
   const slug = path.basename(filePath, '.md');
 
   return { frontmatter, html, slug };
