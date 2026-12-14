@@ -102,6 +102,9 @@ export default function BlogArticleLayout({
             transform: showTopNav ? 'translateY(0)' : 'translateY(-6px)',
             pointerEvents: showTopNav ? 'auto' : 'none',
             transition: 'opacity 0.25s ease-out, transform 0.25s ease-out',
+            maxWidth: 'var(--grid-max-width)',
+            marginLeft: 'auto',
+            marginRight: 'auto',
           }}
         >
           {/* Mobile: fixed header */}
@@ -155,10 +158,8 @@ export default function BlogArticleLayout({
                     } ${
                       hoveredSection === section.id
                         ? 'bg-muted text-foreground'
-                        : hoveredSection && hoveredSection !== section.id
+                        : hoveredSection
                         ? 'text-foreground/40'
-                        : selectedSection === section.id
-                        ? 'bg-muted text-foreground'
                         : 'text-foreground/60 hover:bg-muted/30'
                     }`}
                     style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
@@ -221,10 +222,8 @@ export default function BlogArticleLayout({
                     } ${
                       hoveredSection === section.id
                         ? 'bg-muted text-foreground'
-                        : hoveredSection && hoveredSection !== section.id
+                        : hoveredSection
                         ? 'text-foreground/40'
-                        : selectedSection === section.id
-                        ? 'bg-muted text-foreground'
                         : 'text-foreground/60 hover:bg-muted/30'
                     }`}
                     style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
