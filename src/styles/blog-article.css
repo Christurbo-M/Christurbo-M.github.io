@@ -396,50 +396,83 @@
   pointer-events: none;
 }
 
+/* ============================================================
+   代码块：只横向溢出，4px 细滑块（无轨道）+ 悬停加深
+   ============================================================ */
+
 .article pre {
-  background: #1a1a1a;
+  --code-bg: #1a1a1a;
+
+  background-color: var(--code-bg);
   color: #f8f8f2;
   padding: var(--s24);
   padding-top: calc(var(--s24) + 24px);
   border-radius: 0;
   margin: 0;
-  /* 长代码行需要横向可滚动，用 hidden 会把超出的部分直接裁掉 */
-  overflow: auto;
-  max-height: 500px;
+
+  /* 只允许横向溢出：不设 max-height，避免代码块里再嵌一层纵向滚动
+     （移动端内层滚动会吞掉页面滑动手势，是最容易被抱怨的一种“不自然”） */
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* 触控板横向滑到尽头时，不要触发页面/浏览器的左右滑动手势 */
+  overscroll-behavior-x: contain;
+
+  /* 滑块：4px 圆角、无轨道，只在有溢出时出现。
+     静止 3.12:1、悬停 4.98:1，均满足 WCAG 2.2 非文本对比度 3:1；
+     不画轨道是因为浅色轨道会在深色块里拖出一条灰带，正是原来“突兀”的来源。 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(248, 248, 242, 0.35) transparent;
+}
+
+/* 悬停加深，给“这里可以拖”一个明确的响应 */
+.article pre:hover {
+  scrollbar-color: rgba(248, 248, 242, 0.5) transparent;
+}
+
+/* 可横向滚动的区域必须能键盘到达（WCAG 2.1.1），焦点要看得见 */
+.article pre:focus-visible {
+  outline: 2px solid rgba(248, 248, 242, 0.75);
+  outline-offset: -4px;
 }
 
 .article pre::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
+  background: transparent;
 }
 
 .article pre::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
+  background: transparent;
 }
 
+/* 用透明边框 + content-box 裁剪，让滑块实际只占 4px 高，轨道本身不显形 */
 .article pre::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
+  background-color: rgba(248, 248, 242, 0.35);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
 }
 
-.article pre::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+.article pre:hover::-webkit-scrollbar-thumb,
+.article pre:focus-visible::-webkit-scrollbar-thumb {
+  background-color: rgba(248, 248, 242, 0.5);
 }
 
-/* Firefox scrollbar */
-.article pre {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.05);
-}
-
+/* 主题 atom-one-dark 自带 `pre code.hljs { overflow-x: auto }`，会让 code 自己变成
+   滚动容器（于是 pre 永不溢出，滚动条/阴影/tabindex 全落空）。这里用更高优先级复位，
+   让滚动只发生在 pre 这一层，全站只有一条横向滚动条。 */
+.article pre code.hljs,
 .article pre code {
   background: transparent;
   padding: 0;
+  overflow: visible;
   color: inherit;
   font-family: "Anthropic Mono", monospace;
   font-size: 13px;
   line-height: 1.5;
   display: block;
+  /* 代码不折行：折行会破坏缩进语义 */
+  white-space: pre;
 }
 
 /* Syntax highlighting colors */

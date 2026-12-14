@@ -115,7 +115,14 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
     renderer: {
       code(token: { text?: string; lang?: string; raw?: string }) {
         const text = String(token?.text ?? token?.raw ?? '').replace(/\n$/, '');
-        const lang = (token?.lang || '').trim().split(/\s+/)[0] || 'plaintext';
+        // info string 只取第一个词，并过滤成安全的语言标识（会进入 class 与属性值）
+        const lang =
+          (token?.lang || '')
+            .trim()
+            .split(/\s+/)[0]
+            .replace(/[^a-zA-Z0-9+#._-]/g, '') || 'plaintext';
+        const label =
+          lang === 'plaintext' ? '代码块，可横向滚动' : `${lang} 代码块，可横向滚动`;
 
         try {
           // 已知语言走高亮；未标注语言（plaintext）只转义，避免目录树之类的文本被误判成代码
@@ -126,10 +133,11 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                 ? hljs.highlightAuto(text).value
                 : escapeHtml(text);
 
-          return `<div class="code-block" data-language="${lang}"><pre><code class="hljs language-${lang}">${highlighted}</code></pre></div>`;
+          // tabindex=0 让可横向滚动的区域能被键盘到达（WCAG 2.1.1），role/aria-label 给出可读名称
+          return `<div class="code-block" data-language="${lang}"><pre tabindex="0" role="region" aria-label="${label}"><code class="hljs language-${lang}">${highlighted}</code></pre></div>`;
         } catch (err) {
           console.error('Code highlighting error:', err);
-          return `<div class="code-block" data-language="${lang}"><pre><code class="hljs language-${lang}">${escapeHtml(
+          return `<div class="code-block" data-language="${lang}"><pre tabindex="0" role="region" aria-label="${label}"><code class="hljs language-${lang}">${escapeHtml(
             text
           )}</code></pre></div>`;
         }
