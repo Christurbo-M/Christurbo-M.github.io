@@ -109,8 +109,8 @@ export default function BlogArticleLayout({
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
-              className="w-full flex items-center justify-between py-4 text-left hover:bg-muted/50 transition-colors"
-              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 0, paddingRight: 0 }}
+              className="w-full flex items-center justify-between py-4 text-left border-b border-border hover:bg-muted/50 transition-colors"
+              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
             >
               <span className="flex items-center gap-4">
                 <span style={{ color: 'var(--color-fg-3)' }}>{currentSection?.number || sections[0]?.number}</span>
@@ -138,7 +138,6 @@ export default function BlogArticleLayout({
                 marginRight: 'calc(-1 * var(--grid-margin))',
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
-                borderBottom: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
                 transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
               }}
             >
@@ -156,7 +155,7 @@ export default function BlogArticleLayout({
                         ? 'bg-muted text-foreground'
                         : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
                     }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
+                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)', marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))' }}
                   >
                     <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                     <span>{section.title}</span>
@@ -170,8 +169,8 @@ export default function BlogArticleLayout({
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
-              className="w-full flex items-center justify-between py-4 text-left hover:bg-muted/50 transition-colors"
-              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 0, paddingRight: 0 }}
+              className="w-full flex items-center justify-between py-4 text-left border-b border-border hover:bg-muted/50 transition-colors"
+              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
             >
               <span className="flex items-center gap-4">
                 <span style={{ color: 'var(--color-fg-3)' }}>{currentSection?.number || sections[0]?.number}</span>
@@ -199,7 +198,6 @@ export default function BlogArticleLayout({
                 marginRight: 'calc(-1 * var(--grid-margin))',
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
-                borderBottom: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
                 transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
               }}
             >
@@ -217,7 +215,7 @@ export default function BlogArticleLayout({
                         ? 'bg-muted text-foreground'
                         : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
                     }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
+                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)', marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))' }}
                   >
                     <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                     <span>{section.title}</span>
