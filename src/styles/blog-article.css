@@ -267,9 +267,7 @@
   line-height: 1.53;
   color: var(--color-fg-body);
   text-wrap: pretty;
-  /* 600：Anthropic Serif 走可变字重 Semibold；中文回退字体（Songti SC 等）只有
-     400/700 两档，500 会落回 Regular，必须到 600 才会命中 Bold。 */
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .article p + p {
@@ -316,7 +314,7 @@
   font-size: clamp(16px, 16px + 1 * (100vw - 480px) / 880, 17px);
   line-height: 1.53;
   color: var(--color-fg-body);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .article strong {
