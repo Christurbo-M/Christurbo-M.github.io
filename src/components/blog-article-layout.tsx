@@ -132,39 +132,40 @@ export default function BlogArticleLayout({
             </button>
 
             {/* Expanded menu - mobile only - overlays content */}
-            {expandedMenu && (
-              <div
-                className="absolute left-0 right-0 border-t border-border bg-background overflow-hidden transition-all duration-300 ease-out"
-                style={{
-                  top: 'calc(100% - 1px)',
-                  maxHeight: `${sections.length * 56}px`,
-                  width: '100%',
-                  paddingLeft: 'var(--nav-pad-x, 24px)',
-                  paddingRight: 'var(--nav-pad-x, 24px)',
-                }}
-              >
-                {sections.map((section) => (
-                  <button
-                    key={section.id}
-                    onClick={() => {
-                      setSelectedSection(section.id);
-                      setExpandedMenu(false);
-                      const element = document.getElementById(section.id);
-                      element?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className={`w-full flex items-center gap-4 px-0 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
-                      selectedSection === section.id
-                        ? 'bg-muted text-foreground'
-                        : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
-                    }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
-                  >
-                    <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
-                    <span>{section.title}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div
+              className="absolute left-0 right-0 bg-background overflow-hidden"
+              style={{
+                top: 'calc(100% - 1px)',
+                width: '100%',
+                paddingLeft: 'var(--nav-pad-x, 24px)',
+                paddingRight: 'var(--nav-pad-x, 24px)',
+                maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
+                opacity: expandedMenu ? 1 : 0,
+                borderTop: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
+                transition: 'max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-out',
+              }}
+            >
+              {sections.map((section) => (
+                <button
+                  key={section.id}
+                  onClick={() => {
+                    setSelectedSection(section.id);
+                    setExpandedMenu(false);
+                    const element = document.getElementById(section.id);
+                    element?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className={`w-full flex items-center gap-4 px-0 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
+                    selectedSection === section.id
+                      ? 'bg-muted text-foreground'
+                      : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
+                  }`}
+                  style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
+                >
+                  <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
+                  <span>{section.title}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Desktop: fixed header */}
@@ -194,39 +195,40 @@ export default function BlogArticleLayout({
             </button>
 
             {/* Dropdown menu - desktop view - overlays content */}
-            {expandedMenu && (
-              <div
-                className="absolute left-0 right-0 border-t border-border bg-background overflow-hidden transition-all duration-300 ease-out"
-                style={{
-                  top: 'calc(100% - 1px)',
-                  maxHeight: `${sections.length * 56}px`,
-                  width: '100%',
-                  paddingLeft: 'var(--nav-pad-x, 80px)',
-                  paddingRight: 'var(--nav-pad-x, 80px)',
-                }}
-              >
-                {sections.map((section) => (
-                  <button
-                    key={section.id}
-                    onClick={() => {
-                      setSelectedSection(section.id);
-                      setExpandedMenu(false);
-                      const element = document.getElementById(section.id);
-                      element?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className={`w-full flex items-center gap-4 px-0 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
-                      selectedSection === section.id
-                        ? 'bg-muted text-foreground'
-                        : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
-                    }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
-                  >
-                    <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
-                    <span>{section.title}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div
+              className="absolute left-0 right-0 bg-background overflow-hidden"
+              style={{
+                top: 'calc(100% - 1px)',
+                width: '100%',
+                paddingLeft: 'var(--nav-pad-x, 80px)',
+                paddingRight: 'var(--nav-pad-x, 80px)',
+                maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
+                opacity: expandedMenu ? 1 : 0,
+                borderTop: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
+                transition: 'max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-out',
+              }}
+            >
+              {sections.map((section) => (
+                <button
+                  key={section.id}
+                  onClick={() => {
+                    setSelectedSection(section.id);
+                    setExpandedMenu(false);
+                    const element = document.getElementById(section.id);
+                    element?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className={`w-full flex items-center gap-4 px-0 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
+                    selectedSection === section.id
+                      ? 'bg-muted text-foreground'
+                      : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
+                  }`}
+                  style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px' }}
+                >
+                  <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
+                  <span>{section.title}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
