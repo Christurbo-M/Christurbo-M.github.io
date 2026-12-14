@@ -132,14 +132,14 @@ export default function BlogArticleLayout({
 
             {/* Expanded menu - mobile only - overlays content */}
             <div
-              className="fixed left-0 right-0 bg-background overflow-hidden"
+              className="bg-background overflow-hidden"
               style={{
-                top: '140px',
-                zIndex: '39',
+                marginLeft: 'calc(-1 * var(--grid-margin))',
+                marginRight: 'calc(-1 * var(--grid-margin))',
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
                 borderBottom: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
-                transition: 'max-height 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s ease-out',
+                transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
               }}
             >
                 {sections.map((section) => (
@@ -193,14 +193,14 @@ export default function BlogArticleLayout({
 
             {/* Dropdown menu - desktop view - overlays content */}
             <div
-              className="fixed left-0 right-0 bg-background overflow-hidden"
+              className="bg-background overflow-hidden"
               style={{
-                top: '140px',
-                zIndex: '39',
+                marginLeft: 'calc(-1 * var(--grid-margin))',
+                marginRight: 'calc(-1 * var(--grid-margin))',
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
                 borderBottom: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
-                transition: 'max-height 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s ease-out',
+                transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
               }}
             >
                 {sections.map((section) => (
