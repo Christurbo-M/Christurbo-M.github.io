@@ -105,7 +105,7 @@ export default function BlogArticleLayout({
         >
           <div className="shell">
           {/* Mobile: fixed header */}
-          <div className="md:hidden">
+          <div className="md:hidden" style={{ position: 'relative' }}>
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
@@ -132,13 +132,13 @@ export default function BlogArticleLayout({
 
             {/* Expanded menu - mobile only - overlays content */}
             <div
-              className="absolute left-0 right-0 bg-background overflow-hidden"
+              className="fixed left-0 right-0 bg-background overflow-hidden"
               style={{
-                top: 'calc(100% - 1px)',
-                width: '100%',
+                top: '140px',
+                zIndex: '39',
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
-                borderTop: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
+                borderBottom: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
                 transition: 'max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-out',
               }}
             >
@@ -151,12 +151,12 @@ export default function BlogArticleLayout({
                       const element = document.getElementById(section.id);
                       element?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className={`w-full flex items-center gap-4 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
+                    className={`w-full flex items-center gap-4 py-4 text-left border-b border-border transition-colors ${
                       selectedSection === section.id
                         ? 'bg-muted text-foreground'
                         : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
                     }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin, 32px)', paddingRight: 'var(--grid-margin, 32px)' }}
+                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
                   >
                     <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                     <span>{section.title}</span>
@@ -166,7 +166,7 @@ export default function BlogArticleLayout({
           </div>
 
           {/* Desktop: fixed header */}
-          <div className="hidden md:block">
+          <div className="hidden md:block" style={{ position: 'relative' }}>
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
@@ -193,13 +193,13 @@ export default function BlogArticleLayout({
 
             {/* Dropdown menu - desktop view - overlays content */}
             <div
-              className="absolute left-0 right-0 bg-background overflow-hidden"
+              className="fixed left-0 right-0 bg-background overflow-hidden"
               style={{
-                top: 'calc(100% - 1px)',
-                width: '100%',
+                top: '140px',
+                zIndex: '39',
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
-                borderTop: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
+                borderBottom: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
                 transition: 'max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-out',
               }}
             >
@@ -212,12 +212,12 @@ export default function BlogArticleLayout({
                       const element = document.getElementById(section.id);
                       element?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className={`w-full flex items-center gap-4 py-4 text-left border-b border-border last:border-b-0 transition-colors ${
+                    className={`w-full flex items-center gap-4 py-4 text-left border-b border-border transition-colors ${
                       selectedSection === section.id
                         ? 'bg-muted text-foreground'
                         : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
                     }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin, 80px)', paddingRight: 'var(--grid-margin, 80px)' }}
+                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
                   >
                     <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                     <span>{section.title}</span>
