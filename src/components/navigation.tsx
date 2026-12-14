@@ -4,54 +4,62 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import BlogMenu from '@/components/blog-menu';
+import MobileBlogGroup from '@/components/mobile-blog-group';
 import ThemeToggle from '@/components/theme-toggle';
 
 const MENU_ID = 'mobile-nav-panel';
 const SHELL_TRANSITION_MS = 300;
-const MENU_LINKS = [
-  { href: '/about', label: '关于' },
-  { href: '/blog', label: '博客' },
-];
-const OVERLAY_BG = '#1a1a1a';
-const OVERLAY_FG = '#faf9f5';
+const OVERLAY_BG = 'var(--overlay-bg)';
+const OVERLAY_FG = 'var(--overlay-fg)';
 
-/**
- * 汉堡包图标的单根线条样式。
- * 三根线都画在 viewBox 的 y=12 上，靠 translateY 分出上下两条，
- * 这样展开时只需改旋转角度，线条不会“跳位”，能就地变成 X。
- */
-function barStyle(bar: 'top' | 'middle' | 'bottom', open: boolean): CSSProperties {
-  const base: CSSProperties = {
-    transformBox: 'view-box',
-    transformOrigin: '12px 12px',
-    transition:
-      'transform 320ms cubic-bezier(0.65, 0, 0.35, 1), opacity 180ms ease-out',
+/** 移动端菜单一级标签：30px / 600 / 38px 行高，与参考站移动菜单一致 */
+function overlayLabelStyle(index: number): CSSProperties {
+  return {
+    fontFamily: '"Anthropic Sans", sans-serif',
+    fontSize: '30px',
+    fontWeight: 600,
+    lineHeight: '38px',
+    color: OVERLAY_FG,
+    animationDelay: `${100 + index * 60}ms`,
   };
-
-  if (!open) {
-    return {
-      ...base,
-      transform:
-        bar === 'top'
-          ? 'translateY(-5px)'
-          : bar === 'bottom'
-            ? 'translateY(5px)'
-            : 'none',
-    };
-  }
-
-  if (bar === 'top') return { ...base, transform: 'rotate(45deg)' };
-  if (bar === 'bottom') return { ...base, transform: 'rotate(-45deg)' };
-  return { ...base, transform: 'scaleX(0.6)', opacity: 0 };
 }
 
-export default function Navigation() {
+/*
+  图标沿用 Anthropic 官网的 20×20 剪影路径：
+  汉堡包是「两条通栏 + 一条左对齐短线」，关闭是一个细笔画 X。
+  两者都是实心路径，只能整块切换，所以用同尺寸叠放 + 交叉淡入淡出，
+  容器尺寸、描边、圆角在开合之间完全不动。
+*/
+const MENU_ICON_PATH =
+  'M9.375 13.875C9.65099 13.8752 9.875 14.099 9.875 14.375C9.87497 14.651 9.65098 14.8748 9.375 14.875H3.95801C3.68203 14.8748 3.45804 14.651 3.45801 14.375C3.45801 14.099 3.68202 13.8752 3.95801 13.875H9.375ZM16.041 9.5C16.3172 9.5 16.541 9.72386 16.541 10C16.541 10.2761 16.3171 10.5 16.041 10.5H3.95801C3.68203 10.4998 3.45804 10.276 3.45801 10C3.45801 9.72397 3.68202 9.50018 3.95801 9.5H16.041ZM16.041 5.125C16.3172 5.125 16.541 5.34886 16.541 5.625C16.541 5.90111 16.3171 6.125 16.041 6.125H3.95801C3.68204 6.12482 3.45804 5.901 3.45801 5.625C3.45801 5.34897 3.68202 5.12518 3.95801 5.125H16.041Z';
+
+const CLOSE_ICON_PATH =
+  'M15.1465 4.14642C15.3418 3.95121 15.6583 3.95118 15.8536 4.14642C16.0487 4.34168 16.0488 4.65822 15.8536 4.85346L10.7071 9.99997L15.8536 15.1465C16.0487 15.3417 16.0488 15.6583 15.8536 15.8535C15.6828 16.0244 15.4187 16.0461 15.2247 15.918L15.1465 15.8535L10 10.707L4.85352 15.8535C4.65827 16.0486 4.34168 16.0486 4.14648 15.8535C3.95129 15.6583 3.95142 15.3418 4.14648 15.1465L9.293 9.99997L4.14648 4.85346C3.95142 4.65818 3.95129 4.34162 4.14648 4.14642C4.34168 3.95128 4.65825 3.95138 4.85352 4.14642L10 9.29294L15.1465 4.14642Z';
+
+/** 两个图标共用的切换动效：淡入淡出 + 轻微旋转缩放，避免生硬闪现 */
+function iconStyle(visible: boolean, from: 'left' | 'right'): CSSProperties {
+  return {
+    opacity: visible ? 1 : 0,
+    transform: visible
+      ? 'rotate(0deg) scale(1)'
+      : `rotate(${from === 'left' ? '-60deg' : '60deg'}) scale(0.7)`,
+  };
+}
+
+export default function Navigation({ categories = [] }: { categories?: string[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
+  const [blogOpen, setBlogOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const toggleMenu = useCallback(() => setMenuOpen((open) => !open), []);
+
+  // 全屏菜单收起时把「博客」分组也复位，下次打开从折叠态开始
+  useEffect(() => {
+    if (!menuOpen) setBlogOpen(false);
+  }, [menuOpen]);
 
   // 打开时挂载面板；关闭后等退场动画播完再卸载
   useEffect(() => {
@@ -137,18 +145,15 @@ export default function Navigation() {
     <>
       {/*
         顶栏本身承担两件事：页面导航条 + 全屏菜单的头部。
-        菜单展开时它把背景、边框、文字色一起过渡成深色，
+        菜单展开时它把背景与文字色一起过渡成深色（底部分隔线已移除），
         因为层级高于面板，logo 与按钮始终是同一个节点，位置绝不会跳。
       */}
       <nav
-        className={`sticky top-0 z-[101] border-b transition-colors duration-300 ease-out ${
-          menuOpen ? 'bg-transparent' : 'border-border bg-background'
+        className={`sticky top-0 z-[101] transition-colors duration-300 ease-out ${
+          menuOpen ? 'bg-transparent' : 'bg-background'
         }`}
         style={{
           height: 'var(--nav-h)',
-          borderBottomColor: menuOpen
-            ? 'rgba(250, 249, 245, 0.12)'
-            : undefined,
         }}
       >
         <div className="shell h-full flex items-center justify-between">
@@ -162,17 +167,7 @@ export default function Navigation() {
             >
               关于
             </Link>
-            <Link
-              href="/blog"
-              aria-current={isActive('/blog') ? 'page' : undefined}
-              className={navLinkClass('/blog')}
-              style={buttonStyle}
-            >
-              博客
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" className="opacity-55">
-                <path d="M14.128 7.16482C14.3126 6.95983 14.6298 6.94336 14.835 7.12771C15.0402 7.31242 15.0567 7.62952 14.8721 7.83477L10.372 12.835L10.2939 12.9053C10.2093 12.9667 10.1063 13 9.99995 13C9.85833 12.9999 9.72264 12.9402 9.62788 12.835L5.12778 7.83477L5.0682 7.75273C4.95072 7.55225 4.98544 7.28926 5.16489 7.12771C5.34445 6.96617 5.60969 6.95939 5.79674 7.09744L5.87193 7.16482L9.99995 11.7519L14.128 7.16482Z" />
-              </svg>
-            </Link>
+            <BlogMenu categories={categories} pillStyle={buttonStyle} />
           </div>
 
           {/* Logo: left on mobile, center on desktop */}
@@ -209,7 +204,7 @@ export default function Navigation() {
             </Link>
           </div>
 
-          {/* Mobile: 同一个按钮，图标就地 汉堡 ⇄ X */}
+          {/* Mobile: 圆角方形描边按钮，与 Anthropic 官网一致；图标就地 汉堡 ⇄ X */}
           <button
             ref={toggleRef}
             type="button"
@@ -217,27 +212,39 @@ export default function Navigation() {
             aria-expanded={menuOpen}
             aria-controls={MENU_ID}
             aria-label={menuOpen ? '关闭菜单' : '打开菜单'}
-            className={`md:hidden flex items-center justify-center rounded-sm transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current ${
+            className={`md:hidden relative flex items-center justify-center border transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current after:absolute after:content-[''] after:-inset-[6px] ${
               menuOpen
-                ? 'text-[#faf9f5]'
-                : 'text-foreground/70 hover:text-foreground'
+                ? 'border-white/15 bg-white/[0.05] text-[#faf9f5] hover:bg-white/10'
+                : 'border-border/80 bg-transparent text-foreground/80 hover:bg-secondary/60 hover:text-foreground'
             }`}
-            style={{ width: '36px', height: '36px' }}
+            style={{ width: '32px', height: '32px', borderRadius: '9px' }}
           >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="square"
+            <span
               aria-hidden="true"
+              className="relative block"
+              style={{ width: '24px', height: '24px' }}
             >
-              <line x1="3" y1="12" x2="21" y2="12" style={barStyle('top', menuOpen)} />
-              <line x1="3" y1="12" x2="21" y2="12" style={barStyle('middle', menuOpen)} />
-              <line x1="3" y1="12" x2="21" y2="12" style={barStyle('bottom', menuOpen)} />
-            </svg>
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                className="nav-icon-swap"
+                style={iconStyle(!menuOpen, 'right')}
+              >
+                <path d={MENU_ICON_PATH} />
+              </svg>
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                className="nav-icon-swap"
+                style={iconStyle(menuOpen, 'left')}
+              >
+                <path d={CLOSE_ICON_PATH} />
+              </svg>
+            </span>
           </button>
         </div>
       </nav>
@@ -266,29 +273,33 @@ export default function Navigation() {
               className={`flex flex-col transition-opacity duration-200 ease-out ${
                 menuOpen ? 'opacity-100' : 'opacity-0'
               }`}
+              style={{ gap: '16px', paddingTop: '24px' }}
             >
-              {MENU_LINKS.map((link, index) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={closeMenu}
-                  aria-current={isActive(link.href) ? 'page' : undefined}
-                  className={`transition-opacity hover:opacity-70 ${
-                    menuOpen ? 'menu-item-enter' : ''
-                  } ${isActive(link.href) ? 'underline decoration-1 underline-offset-8' : 'opacity-70'}`}
-                  style={{
-                    fontFamily: '"Anthropic Sans", sans-serif',
-                    fontSize: '24px',
-                    paddingTop: '20px',
-                    paddingBottom: '20px',
-                    fontWeight: '700',
-                    color: OVERLAY_FG,
-                    animationDelay: `${100 + index * 60}ms`,
-                  }}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              <Link
+                href="/about"
+                onClick={closeMenu}
+                aria-current={isActive('/about') ? 'page' : undefined}
+                className={`transition-opacity hover:opacity-70 ${
+                  menuOpen ? 'menu-item-enter' : ''
+                } ${isActive('/about') ? 'underline decoration-1 underline-offset-8' : 'opacity-70'}`}
+                style={overlayLabelStyle(0)}
+              >
+                关于
+              </Link>
+
+              {/* 博客：一级标签本身就是分组开关，展开后是两列分类（参考站移动菜单的 accordion） */}
+              <div
+                className={menuOpen ? 'menu-item-enter' : ''}
+                style={{ animationDelay: `${100 + 60}ms` }}
+              >
+                <MobileBlogGroup
+                  categories={categories}
+                  expanded={blogOpen}
+                  onToggle={() => setBlogOpen((open) => !open)}
+                  onNavigate={closeMenu}
+                />
+              </div>
+
               <Link
                 href="https://github.com/christurbo-m"
                 target="_blank"
@@ -299,10 +310,10 @@ export default function Navigation() {
                   menuOpen ? 'menu-item-enter' : ''
                 }`}
                 style={{
-                  paddingTop: '20px',
-                  paddingBottom: '20px',
+                  paddingTop: '8px',
+                  paddingBottom: '8px',
                   color: OVERLAY_FG,
-                  animationDelay: `${100 + MENU_LINKS.length * 60}ms`,
+                  animationDelay: `${100 + 2 * 60}ms`,
                 }}
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -311,13 +322,14 @@ export default function Navigation() {
               </Link>
             </nav>
 
-            {/* Theme toggle at bottom of menu */}
+            {/* 主题切换压到菜单底部，与参考站把 footer 推到底部同理 */}
             <div
               className={menuOpen ? 'menu-item-enter' : ''}
               style={{
-                marginTop: '40px',
+                marginTop: 'auto',
+                paddingBottom: '24px',
                 color: OVERLAY_FG,
-                animationDelay: `${100 + (MENU_LINKS.length + 1) * 60}ms`,
+                animationDelay: `${100 + 3 * 60}ms`,
               }}
             >
               <ThemeToggle />

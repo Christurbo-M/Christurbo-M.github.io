@@ -123,6 +123,24 @@ export function getAllBlogPosts(): {
   return posts;
 }
 
+/**
+ * 全部博客分类（去重），按文章数量降序。
+ * 供桌面导航的下拉菜单使用；在构建期执行，不进入客户端包。
+ */
+export function getBlogCategories(): string[] {
+  const counts = new Map<string, number>();
+
+  for (const post of getAllBlogPosts()) {
+    const category = post.frontmatter.category?.trim();
+    if (!category) continue;
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([category]) => category);
+}
+
 // Get a single blog post by slug
 export function getBlogPostBySlug(slug: string): {
   frontmatter: Frontmatter;

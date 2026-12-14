@@ -189,6 +189,9 @@
   --color-fg-3: oklch(0.708 0 0);
   --color-fg-4: oklch(0.502 0 0);
   --color-border: oklch(1 0 0 / 10%);
+  /* 深色背景下投影需要更重，否则浮层与页面糊在一起 */
+  --shadow-popover: 0 8px 28px rgb(0 0 0 / 0.45);
+  --popover-border: oklch(1 0 0 / 16%);
 }
 
 @layer base {
@@ -221,6 +224,16 @@
     --color-fg-3: #73726c;
     --color-fg-4: #b0aea5;
     --color-border: #e8e6dc;
+
+    /* 浮层投影：导航下拉、悬浮卡片共用，亮色下几乎只是一层空气感 */
+    --shadow-popover: 0 4px 24px rgb(0 0 0 / 0.05);
+    /* 浮层描边比页面分割线更浅一点，让卡片显轻 */
+    --popover-border: #dedcd1;
+
+    /* 移动端全屏菜单固定为深色，不随主题切换；取参考站深色表面的一组值 */
+    --overlay-bg: #1a1a1a;
+    --overlay-fg: #faf9f5;
+    --overlay-fg-tertiary: #87867f;
   }
 
   @media (min-width: 768px) {
@@ -269,8 +282,22 @@
   animation: menu-item-in 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* 移动端菜单按钮：汉堡包与 X 叠放切换，容器尺寸与描边始终不动 */
+.nav-icon-swap {
+  position: absolute;
+  inset: 0;
+  will-change: opacity, transform;
+  transition:
+    opacity 200ms ease-out,
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .menu-item-enter {
     animation: none;
+  }
+
+  .nav-icon-swap {
+    transition: opacity 120ms linear;
   }
 }
