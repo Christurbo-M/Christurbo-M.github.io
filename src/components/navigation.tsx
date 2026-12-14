@@ -165,7 +165,7 @@ export default function Navigation({ categories = [] }: { categories?: string[] 
               className={navLinkClass('/about')}
               style={buttonStyle}
             >
-              关于
+              关于我
             </Link>
             <BlogMenu categories={categories} pillStyle={buttonStyle} />
           </div>
@@ -284,7 +284,7 @@ export default function Navigation({ categories = [] }: { categories?: string[] 
                 } ${isActive('/about') ? 'underline decoration-1 underline-offset-8' : 'opacity-70'}`}
                 style={overlayLabelStyle(0)}
               >
-                关于
+                关于我
               </Link>
 
               {/* 博客：一级标签本身就是分组开关，展开后是两列分类（参考站移动菜单的 accordion） */}
@@ -332,7 +332,7 @@ export default function Navigation({ categories = [] }: { categories?: string[] 
                 animationDelay: `${100 + 3 * 60}ms`,
               }}
             >
-              <ThemeToggle />
+              <ThemeToggle variant="overlay" />
             </div>
           </div>
         </div>

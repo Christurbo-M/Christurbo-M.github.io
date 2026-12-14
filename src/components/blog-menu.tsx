@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { usePopover } from '@/lib/use-popover';
 
 /*
   桌面端「博客」下拉菜单。
@@ -16,11 +17,10 @@ import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
   - 条目 min-height 28px、padding 4px 16px、圆角 8px、13px 字，
     hover 时铺一层 --muted 底色；
   - 面板从 transform-origin 顶部缩放 0.9 → 1，配合 opacity 淡入。
+
+  交互：仅在点击触发胶囊时展开/收起，鼠标悬停不会自动展开。
 */
 
-const HOVER_CLOSE_DELAY_MS = 140;
-/** 悬停打开前的意图延迟：鼠标只是路过导航时不该弹出面板 */
-const HOVER_OPEN_DELAY_MS = 90;
 const EXIT_TRANSITION_MS = 160;
 
 /** 卡片与触发胶囊之间的透明过渡带，指针穿过时不会触发 pointerleave */
@@ -47,17 +47,24 @@ export default function BlogMenu({ categories, pillStyle }: BlogMenuProps) {
   const onBlog = pathname === '/blog' || pathname.startsWith('/blog/');
 
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const closeTimer = useRef<number | null>(null);
-  const openTimer = useRef<number | null>(null);
   const pendingFocus = useRef<'first' | 'last' | null>(null);
 
   const menuId = useId();
+
+  const close = useCallback(() => setOpen(false), []);
+  // 挂载时机 / 点击外部关闭 / Esc 关闭回焦，与外观菜单共用同一份实现
+  const mounted = usePopover({
+    open,
+    close,
+    wrapperRef,
+    triggerRef,
+    exitMs: EXIT_TRANSITION_MS,
+  });
 
   const items: MenuItem[] = [
     { label: '全部', href: '/blog/', category: null },
@@ -69,52 +76,6 @@ export default function BlogMenu({ categories, pillStyle }: BlogMenuProps) {
   ];
   // 条目少时单列，多了才分两栏（与参考站两栏布局同构）
   const columns = items.length > 4 ? 2 : 1;
-
-  const cancelClose = useCallback(() => {
-    if (closeTimer.current !== null) {
-      window.clearTimeout(closeTimer.current);
-      closeTimer.current = null;
-    }
-    if (openTimer.current !== null) {
-      window.clearTimeout(openTimer.current);
-      openTimer.current = null;
-    }
-  }, []);
-
-  const scheduleClose = useCallback(() => {
-    cancelClose();
-    closeTimer.current = window.setTimeout(
-      () => setOpen(false),
-      HOVER_CLOSE_DELAY_MS,
-    );
-  }, [cancelClose]);
-
-  const openOnHover = useCallback(() => {
-    // 触屏设备不响应 hover，避免点一下先展开、再点才跳转
-    if (!window.matchMedia('(hover: hover)').matches) return;
-    if (closeTimer.current !== null) {
-      window.clearTimeout(closeTimer.current);
-      closeTimer.current = null;
-    }
-    if (openTimer.current !== null) return;
-
-    openTimer.current = window.setTimeout(() => {
-      openTimer.current = null;
-      setOpen(true);
-    }, HOVER_OPEN_DELAY_MS);
-  }, []);
-
-  // 打开时挂载面板；关闭后等退场动画播完再卸载
-  useEffect(() => {
-    if (open) {
-      setMounted(true);
-      return;
-    }
-    if (!mounted) return;
-
-    const timer = window.setTimeout(() => setMounted(false), EXIT_TRANSITION_MS);
-    return () => window.clearTimeout(timer);
-  }, [open, mounted]);
 
   // 同步 URL 上的 ?category=，用于高亮当前分类（含浏览器前进/后退）
   useEffect(() => {
@@ -128,28 +89,6 @@ export default function BlogMenu({ categories, pillStyle }: BlogMenuProps) {
     return () => window.removeEventListener('popstate', sync);
   }, [pathname]);
 
-  // 点击外部 / Esc 关闭
-  useEffect(() => {
-    if (!open) return;
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (wrapperRef.current?.contains(event.target as Node)) return;
-      setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      triggerRef.current?.focus({ preventScroll: true });
-    };
-
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
-
   // 键盘打开时把焦点交给首/末条目
   useEffect(() => {
     if (!open || !mounted || !pendingFocus.current) return;
@@ -159,8 +98,6 @@ export default function BlogMenu({ categories, pillStyle }: BlogMenuProps) {
     target?.focus();
     pendingFocus.current = null;
   }, [open, mounted]);
-
-  useEffect(() => () => cancelClose(), [cancelClose]);
 
   const openWithFocus = (position: 'first' | 'last') => {
     pendingFocus.current = position;
@@ -206,12 +143,7 @@ export default function BlogMenu({ categories, pillStyle }: BlogMenuProps) {
   ].join(' ');
 
   return (
-    <div
-      ref={wrapperRef}
-      className="relative"
-      onPointerEnter={openOnHover}
-      onPointerLeave={scheduleClose}
-    >
+    <div ref={wrapperRef} className="relative">
       <button
         ref={triggerRef}
         type="button"
@@ -250,7 +182,6 @@ export default function BlogMenu({ categories, pillStyle }: BlogMenuProps) {
             transition: `opacity ${EXIT_TRANSITION_MS}ms ease, transform ${EXIT_TRANSITION_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`,
             pointerEvents: open ? 'auto' : 'none',
           }}
-          onPointerEnter={cancelClose}
         >
           <div
             ref={panelRef}

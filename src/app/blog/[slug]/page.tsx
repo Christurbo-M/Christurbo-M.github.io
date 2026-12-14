@@ -111,8 +111,34 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const escapeHtml = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+  // 属性值额外转义引号，防止 alt/title 里的引号撑破标签
+  const escapeAttr = (s: string) => escapeHtml(s).replace(/"/g, '&quot;');
+
   marked.use({
     renderer: {
+      // 图片：只输出 img，title 不落成原生 tooltip，交给下面的 paragraph 当图注
+      image(token: { href?: string; text?: string }) {
+        return `<img src="${escapeAttr(String(token?.href ?? ''))}" alt="${escapeAttr(
+          String(token?.text ?? '')
+        )}">`;
+      },
+
+      // 独占一段的图片：带 title 时升级成 figure + figcaption，否则退化成裸 img
+      paragraph(this: any, token: { tokens?: { type?: string; title?: string | null }[] }) {
+        const tokens = token?.tokens ?? [];
+        const only = tokens.length === 1 && tokens[0].type === 'image' ? tokens[0] : null;
+
+        if (only) {
+          const img = this.image(only) as string;
+          const caption = String(only.title ?? '').trim();
+          return caption
+            ? `<figure>${img}<figcaption>${escapeHtml(caption)}</figcaption></figure>`
+            : img;
+        }
+
+        return `<p>${this.parser.parseInline(tokens)}</p>`;
+      },
+
       code(token: { text?: string; lang?: string; raw?: string }) {
         const text = String(token?.text ?? token?.raw ?? '').replace(/\n$/, '');
         // info string 只取第一个词，并过滤成安全的语言标识（会进入 class 与属性值）

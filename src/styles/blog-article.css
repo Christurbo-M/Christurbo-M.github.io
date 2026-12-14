@@ -349,10 +349,30 @@
   margin: var(--s32) 0;
 }
 
+/* 图注：照 Anthropic 原站 Caption 规格 —— 13px Sans / 154% 行高 / .01em 字距 / tertiary 色。
+   宽屏下文本封顶 540px，比图片窄一截，形成「图宽注窄」的版面节奏。 */
+.article figcaption {
+  margin-top: var(--s16);
+  max-width: 540px;
+  font-family: "Anthropic Sans", "Noto Sans SC", sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.54;
+  letter-spacing: 0.01em;
+  font-feature-settings: "pnum" on, "lnum" on, "liga" on;
+  color: var(--color-fg-caption);
+  text-wrap: pretty;
+}
+
+/* 图片在 figure 内时不再自带上下外边距，间距交给 figure 和 figcaption */
+.article figure img {
+  margin: 0;
+}
+
 .article img {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: 4px;
   margin: var(--s24) 0;
 }
 
