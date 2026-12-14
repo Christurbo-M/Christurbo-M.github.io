@@ -1,7 +1,7 @@
 'use client';
 
 import '@/styles/blog-article.css';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 interface BlogSection {
   id: string;
@@ -28,8 +28,29 @@ export default function BlogArticleLayout({
 }: BlogArticleProps) {
   const [selectedSection, setSelectedSection] = useState('');
   const [expandedMenu, setExpandedMenu] = useState(false);
+  // null = 尚未观测到 toc；false = toc 已滚出视口（或屏幕太窄不显示）；true = toc 可见
+  const [tocVisible, setTocVisible] = useState<boolean | null>(null);
+  const tocRef = useRef<HTMLElement>(null);
+
+  const showTopNav = tocVisible === false;
 
   const currentSection = sections.find((s) => s.id === selectedSection);
+
+  // 左侧 TOC 可见时隐藏顶部分节栏，滚出视口后淡入
+  useEffect(() => {
+    const toc = tocRef.current;
+    if (!toc) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setTocVisible(entry.isIntersecting);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(toc);
+
+    return () => observer.disconnect();
+  }, []);
 
   // Track which section is in view
   useEffect(() => {
@@ -68,7 +89,22 @@ export default function BlogArticleLayout({
     <main>
       {/* Collapsible section navigator - mobile and desktop - BEFORE TITLE */}
       {sections.length > 0 && (
-        <div className="border-b border-border bg-background" style={{ position: 'fixed', top: '84px', left: 0, right: 0, zIndex: '40', paddingLeft: 'var(--nav-pad-x, 80px)', paddingRight: 'var(--nav-pad-x, 80px)' }}>
+        <div
+          className="border-b border-border bg-background"
+          style={{
+            position: 'fixed',
+            top: '84px',
+            left: 0,
+            right: 0,
+            zIndex: '40',
+            paddingLeft: 'var(--nav-pad-x, 80px)',
+            paddingRight: 'var(--nav-pad-x, 80px)',
+            opacity: showTopNav ? 1 : 0,
+            transform: showTopNav ? 'translateY(0)' : 'translateY(-6px)',
+            pointerEvents: showTopNav ? 'auto' : 'none',
+            transition: 'opacity 0.25s ease-out, transform 0.25s ease-out',
+          }}
+        >
           {/* Mobile: fixed header */}
           <div className="md:hidden">
             {/* Header button */}
@@ -203,7 +239,7 @@ export default function BlogArticleLayout({
       {/* 三栏区 */}
       <div className="shell grid layout">
         {/* 左栏 TOC */}
-        <aside className="toc" aria-label="目录">
+        <aside className="toc" ref={tocRef} aria-label="目录">
           <ul className="toc__list">
             {sections.map((section) => (
               <li key={section.id}>
