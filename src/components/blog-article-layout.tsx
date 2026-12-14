@@ -91,7 +91,7 @@ export default function BlogArticleLayout({
       {/* Collapsible section navigator - mobile and desktop - BEFORE TITLE */}
       {sections.length > 0 && (
         <div
-          className="border-b border-border bg-background"
+          className="bg-background border-b border-border"
           style={{
             position: 'fixed',
             top: '84px',
@@ -104,12 +104,13 @@ export default function BlogArticleLayout({
             transition: 'opacity 0.25s ease-out, transform 0.25s ease-out',
           }}
         >
+          <div style={{ maxWidth: 'var(--grid-max-width)', marginInline: 'auto' }}>
           {/* Mobile: fixed header */}
           <div className="md:hidden">
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
-              className="w-full flex items-center justify-between py-4 text-left border-b border-border hover:bg-muted/30 transition-colors focus:outline-none"
+              className="w-full flex items-center justify-between py-4 text-left focus:outline-none"
               style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
             >
               <span className="flex items-center gap-4">
@@ -130,43 +131,41 @@ export default function BlogArticleLayout({
               </svg>
             </button>
 
-            {/* Expanded menu - mobile only - overlays content */}
+            {/* Expanded menu - mobile only */}
             <div
-              className="bg-background overflow-hidden"
               style={{
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
                 transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+                overflow: 'hidden',
               }}
             >
-              <div className="shell">
-                {sections.map((section, idx) => (
-                  <button
-                    key={section.id}
-                    onClick={() => {
-                      setSelectedSection(section.id);
-                      setExpandedMenu(false);
-                      const element = document.getElementById(section.id);
-                      element?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    onMouseEnter={() => setHoveredSection(section.id)}
-                    onMouseLeave={() => setHoveredSection(null)}
-                    className={`w-full flex items-center gap-4 py-4 text-left focus:outline-none transition-colors ${
-                      idx < sections.length - 1 ? 'border-b border-border' : ''
-                    } ${
-                      hoveredSection === section.id
-                        ? 'bg-muted text-foreground'
-                        : hoveredSection
-                        ? 'text-foreground/40'
-                        : 'text-foreground/60 hover:bg-muted/30'
-                    }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 0, paddingRight: 0, marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))', width: 'calc(100% + 2 * var(--grid-margin))' }}
-                  >
-                    <span style={{ paddingLeft: 'var(--grid-margin)', color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
-                    <span>{section.title}</span>
-                  </button>
-                ))}
-              </div>
+              {sections.map((section, idx) => (
+                <button
+                  key={section.id}
+                  onClick={() => {
+                    setSelectedSection(section.id);
+                    setExpandedMenu(false);
+                    const element = document.getElementById(section.id);
+                    element?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  onMouseEnter={() => setHoveredSection(section.id)}
+                  onMouseLeave={() => setHoveredSection(null)}
+                  className={`w-full flex items-center gap-4 py-4 text-left focus:outline-none transition-colors ${
+                    idx < sections.length - 1 ? 'border-b border-border' : ''
+                  } ${
+                    hoveredSection === section.id
+                      ? 'bg-muted text-foreground'
+                      : hoveredSection
+                      ? 'text-foreground/40'
+                      : 'text-foreground/60 hover:bg-muted/30'
+                  }`}
+                  style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
+                >
+                  <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
+                  <span>{section.title}</span>
+                </button>
+              ))}
             </div>
           </div>
 
@@ -175,7 +174,7 @@ export default function BlogArticleLayout({
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
-              className="w-full flex items-center justify-between py-4 text-left border-b border-border hover:bg-muted/30 transition-colors focus:outline-none"
+              className="w-full flex items-center justify-between py-4 text-left focus:outline-none"
               style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
             >
               <span className="flex items-center gap-4">
@@ -196,44 +195,43 @@ export default function BlogArticleLayout({
               </svg>
             </button>
 
-            {/* Dropdown menu - desktop view - overlays content */}
+            {/* Dropdown menu - desktop view */}
             <div
-              className="bg-background overflow-hidden"
               style={{
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
                 transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+                overflow: 'hidden',
               }}
             >
-              <div className="shell">
-                {sections.map((section, idx) => (
-                  <button
-                    key={section.id}
-                    onClick={() => {
-                      setSelectedSection(section.id);
-                      setExpandedMenu(false);
-                      const element = document.getElementById(section.id);
-                      element?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    onMouseEnter={() => setHoveredSection(section.id)}
-                    onMouseLeave={() => setHoveredSection(null)}
-                    className={`w-full flex items-center gap-4 py-4 text-left focus:outline-none transition-colors ${
-                      idx < sections.length - 1 ? 'border-b border-border' : ''
-                    } ${
-                      hoveredSection === section.id
-                        ? 'bg-muted text-foreground'
-                        : hoveredSection
-                        ? 'text-foreground/40'
-                        : 'text-foreground/60 hover:bg-muted/30'
-                    }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 0, paddingRight: 0, marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))', width: 'calc(100% + 2 * var(--grid-margin))' }}
-                  >
-                    <span style={{ paddingLeft: 'var(--grid-margin)', color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
-                    <span>{section.title}</span>
-                  </button>
-                ))}
-              </div>
+              {sections.map((section, idx) => (
+                <button
+                  key={section.id}
+                  onClick={() => {
+                    setSelectedSection(section.id);
+                    setExpandedMenu(false);
+                    const element = document.getElementById(section.id);
+                    element?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  onMouseEnter={() => setHoveredSection(section.id)}
+                  onMouseLeave={() => setHoveredSection(null)}
+                  className={`w-full flex items-center gap-4 py-4 text-left focus:outline-none transition-colors ${
+                    idx < sections.length - 1 ? 'border-b border-border' : ''
+                  } ${
+                    hoveredSection === section.id
+                      ? 'bg-muted text-foreground'
+                      : hoveredSection
+                      ? 'text-foreground/40'
+                      : 'text-foreground/60 hover:bg-muted/30'
+                  }`}
+                  style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
+                >
+                  <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
+                  <span>{section.title}</span>
+                </button>
+              ))}
             </div>
+          </div>
           </div>
         </div>
       )}

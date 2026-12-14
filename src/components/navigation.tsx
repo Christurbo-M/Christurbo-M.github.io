@@ -108,11 +108,11 @@ export default function Navigation() {
           style={{ paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#1a1a1a' }}
         >
           {/* Overlay header */}
-          <div className="flex items-center justify-between" style={{ height: '84px', borderBottom: `1px solid var(--border)` }}>
+          <div className="flex items-center justify-between" style={{ height: '84px', borderBottom: `1px solid rgba(250, 249, 245, 0.1)` }}>
             <Link
               href="/"
-              className="font-bold tracking-tight text-foreground"
-              style={{ fontFamily: '"Anthropic Serif", serif', fontSize: '28px', fontWeight: '700' }}
+              className="font-bold tracking-tight"
+              style={{ fontFamily: '"Anthropic Serif", serif', fontSize: '28px', fontWeight: '700', color: '#faf9f5' }}
               onClick={() => setMenuOpen(false)}
             >
               Christurbo
@@ -163,7 +163,7 @@ export default function Navigation() {
           </nav>
 
           {/* Theme toggle at bottom of menu */}
-          <div style={{ marginTop: '40px' }}>
+          <div style={{ marginTop: '40px', color: '#faf9f5' }}>
             <ThemeToggle />
           </div>
         </div>
