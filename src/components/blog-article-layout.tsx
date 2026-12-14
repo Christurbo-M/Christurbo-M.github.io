@@ -139,7 +139,7 @@ export default function BlogArticleLayout({
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
                 borderBottom: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
-                transition: 'max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-out',
+                transition: 'max-height 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s ease-out',
               }}
             >
                 {sections.map((section) => (
@@ -200,7 +200,7 @@ export default function BlogArticleLayout({
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
                 borderBottom: expandedMenu ? '1px solid var(--color-border)' : '0px solid var(--color-border)',
-                transition: 'max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-out',
+                transition: 'max-height 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s ease-out',
               }}
             >
                 {sections.map((section) => (
