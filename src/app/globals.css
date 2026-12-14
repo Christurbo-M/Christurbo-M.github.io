@@ -20,10 +20,12 @@
   font-display: swap;
 }
 
+/* AnthropicSerif 是可变字体（wght 300–800 / opsz 16–48）：必须声明为字重区间，
+   否则会被锁死在 400，正文写 font-weight: 600 也只会得到常规字重。 */
 @font-face {
   font-family: "Anthropic Serif";
   src: url("https://www.anthropic.com/_next/static/media/AnthropicSerif_Roman_Web-s.p.0twp0vwi-lncj.woff2") format("woff2");
-  font-weight: 400;
+  font-weight: 300 800;
   font-style: normal;
   font-display: swap;
 }
@@ -31,7 +33,7 @@
 @font-face {
   font-family: "Anthropic Serif";
   src: url("https://www.anthropic.com/_next/static/media/AnthropicSerif_Italic_Web-s.p.1fjksu1uimpf3.woff2") format("woff2");
-  font-weight: 400;
+  font-weight: 300 800;
   font-style: italic;
   font-display: swap;
 }
