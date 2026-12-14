@@ -8,6 +8,13 @@
   padding-bottom: var(--s64);
 }
 
+/* 手机端分节栏始终 fixed 在导航下方，需额外撑出它的高度（约 56px）以防遮住标题 */
+@media (max-width: 1439.98px) {
+  .head {
+    padding-top: calc(var(--page-top) + 56px);
+  }
+}
+
 .head__title {
   grid-column: 1 / -1;
   margin: 0 auto;
