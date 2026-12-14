@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import ThemeToggle from '@/components/theme-toggle';
@@ -112,6 +113,26 @@ export default function Navigation() {
     fontSize: '13px',
   };
 
+  /*
+    当前频道判定：trailingSlash 下 pathname 可能带尾斜杠，先归一化；
+    /blog/xxx 这类子路由也算「博客」选中。
+  */
+  const pathname = usePathname() || '/';
+  const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const isActive = (href: string) =>
+    currentPath === href || currentPath.startsWith(`${href}/`);
+
+  // 桌面导航：选中态 = 浅色实底胶囊（--muted）+ 无描边；其余是透明底 + 细描边
+  const navLinkClass = (href: string) => {
+    const active = isActive(href);
+    return [
+      'inline-flex items-center justify-center gap-2 border transition-all duration-200',
+      active
+        ? 'bg-muted text-foreground border-transparent'
+        : 'bg-transparent text-foreground/80 border-border/70 hover:bg-muted/60 hover:text-foreground',
+    ].join(' ');
+  };
+
   return (
     <>
       {/*
@@ -135,18 +156,20 @@ export default function Navigation() {
           <div className="hidden md:flex items-center gap-4">
             <Link
               href="/about"
-              className="inline-flex items-center justify-center gap-2 text-foreground/70 bg-secondary border border-border hover:bg-muted hover:text-foreground transition-all duration-200"
+              aria-current={isActive('/about') ? 'page' : undefined}
+              className={navLinkClass('/about')}
               style={buttonStyle}
             >
               关于
             </Link>
             <Link
               href="/blog"
-              className="inline-flex items-center justify-center gap-2 text-foreground/70 bg-secondary border border-border hover:bg-muted hover:text-foreground transition-all duration-200"
+              aria-current={isActive('/blog') ? 'page' : undefined}
+              className={navLinkClass('/blog')}
               style={buttonStyle}
             >
               博客
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" className="opacity-55">
                 <path d="M14.128 7.16482C14.3126 6.95983 14.6298 6.94336 14.835 7.12771C15.0402 7.31242 15.0567 7.62952 14.8721 7.83477L10.372 12.835L10.2939 12.9053C10.2093 12.9667 10.1063 13 9.99995 13C9.85833 12.9999 9.72264 12.9402 9.62788 12.835L5.12778 7.83477L5.0682 7.75273C4.95072 7.55225 4.98544 7.28926 5.16489 7.12771C5.34445 6.96617 5.60969 6.95939 5.79674 7.09744L5.87193 7.16482L9.99995 11.7519L14.128 7.16482Z" />
               </svg>
             </Link>
@@ -249,9 +272,10 @@ export default function Navigation() {
                   key={link.href}
                   href={link.href}
                   onClick={closeMenu}
+                  aria-current={isActive(link.href) ? 'page' : undefined}
                   className={`transition-opacity hover:opacity-70 ${
                     menuOpen ? 'menu-item-enter' : ''
-                  }`}
+                  } ${isActive(link.href) ? 'underline decoration-1 underline-offset-8' : 'opacity-70'}`}
                   style={{
                     fontFamily: '"Anthropic Sans", sans-serif',
                     fontSize: '24px',
@@ -271,7 +295,7 @@ export default function Navigation() {
                 rel="noopener noreferrer"
                 onClick={closeMenu}
                 aria-label="GitHub"
-                className={`flex items-center gap-3 transition-opacity hover:opacity-70 ${
+                className={`flex items-center gap-3 opacity-70 transition-opacity hover:opacity-100 ${
                   menuOpen ? 'menu-item-enter' : ''
                 }`}
                 style={{
