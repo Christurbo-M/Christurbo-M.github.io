@@ -102,9 +102,6 @@ export default function BlogArticleLayout({
             transform: showTopNav ? 'translateY(0)' : 'translateY(-6px)',
             pointerEvents: showTopNav ? 'auto' : 'none',
             transition: 'opacity 0.25s ease-out, transform 0.25s ease-out',
-            maxWidth: 'var(--grid-max-width)',
-            marginLeft: 'auto',
-            marginRight: 'auto',
           }}
         >
           {/* Mobile: fixed header */}
@@ -142,6 +139,7 @@ export default function BlogArticleLayout({
                 transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
               }}
             >
+              <div className="shell">
                 {sections.map((section, idx) => (
                   <button
                     key={section.id}
@@ -162,12 +160,13 @@ export default function BlogArticleLayout({
                         ? 'text-foreground/40'
                         : 'text-foreground/60 hover:bg-muted/30'
                     }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
+                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 0, paddingRight: 0, marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))', width: 'calc(100% + 2 * var(--grid-margin))' }}
                   >
-                    <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
+                    <span style={{ paddingLeft: 'var(--grid-margin)', color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                     <span>{section.title}</span>
                   </button>
                 ))}
+              </div>
             </div>
           </div>
 
@@ -206,6 +205,7 @@ export default function BlogArticleLayout({
                 transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
               }}
             >
+              <div className="shell">
                 {sections.map((section, idx) => (
                   <button
                     key={section.id}
@@ -226,12 +226,13 @@ export default function BlogArticleLayout({
                         ? 'text-foreground/40'
                         : 'text-foreground/60 hover:bg-muted/30'
                     }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
+                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 0, paddingRight: 0, marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))', width: 'calc(100% + 2 * var(--grid-margin))' }}
                   >
-                    <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
+                    <span style={{ paddingLeft: 'var(--grid-margin)', color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                     <span>{section.title}</span>
                   </button>
                 ))}
+              </div>
             </div>
           </div>
         </div>

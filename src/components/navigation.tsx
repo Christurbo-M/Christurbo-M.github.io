@@ -118,8 +118,8 @@ export default function Navigation() {
               Christurbo
             </Link>
             <button
-              className="flex items-center justify-center text-foreground/70 hover:text-foreground transition-colors border border-border"
-              style={{ width: '36px', height: '36px' }}
+              className="flex items-center justify-center transition-opacity hover:opacity-80 border"
+              style={{ width: '36px', height: '36px', color: '#faf9f5', borderColor: 'rgba(250, 249, 245, 0.2)' }}
               onClick={() => setMenuOpen(false)}
               aria-label="关闭菜单"
             >
@@ -134,16 +134,16 @@ export default function Navigation() {
           <nav className="flex flex-col" style={{ marginTop: '48px', gap: '0' }}>
             <Link
               href="/about"
-              className="text-foreground/60 hover:text-foreground transition-colors"
-              style={{ fontFamily: '"Anthropic Sans", sans-serif', fontSize: '24px', paddingTop: '20px', paddingBottom: '20px', fontWeight: '700' }}
+              className="transition-opacity hover:opacity-80"
+              style={{ fontFamily: '"Anthropic Sans", sans-serif', fontSize: '24px', paddingTop: '20px', paddingBottom: '20px', fontWeight: '700', color: '#faf9f5' }}
               onClick={() => setMenuOpen(false)}
             >
               关于
             </Link>
             <Link
               href="/blog"
-              className="text-foreground/60 hover:text-foreground transition-colors"
-              style={{ fontFamily: '"Anthropic Sans", sans-serif', fontSize: '24px', paddingTop: '20px', paddingBottom: '20px', fontWeight: '700' }}
+              className="transition-opacity hover:opacity-80"
+              style={{ fontFamily: '"Anthropic Sans", sans-serif', fontSize: '24px', paddingTop: '20px', paddingBottom: '20px', fontWeight: '700', color: '#faf9f5' }}
               onClick={() => setMenuOpen(false)}
             >
               博客
@@ -152,8 +152,8 @@ export default function Navigation() {
               href="https://github.com/christurbo-m"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground/60 hover:text-foreground transition-colors flex items-center gap-3"
-              style={{ paddingTop: '20px', paddingBottom: '20px' }}
+              className="transition-opacity hover:opacity-80 flex items-center gap-3"
+              style={{ paddingTop: '20px', paddingBottom: '20px', color: '#faf9f5' }}
               onClick={() => setMenuOpen(false)}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
