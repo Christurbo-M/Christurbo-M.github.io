@@ -2,16 +2,158 @@
    Blog Article Layout - 按照参考实现的三栏布局
    ============================================================ */
 
+/* ============================================================
+   顶部分节栏
+   —— 行容器本身铺满视口，文字用 inset 内缩到栅格容器起点，
+      与顶部导航（.shell）左边缘对齐；背景、边框、hover 反而延伸到视口两侧
+   ============================================================ */
+
+.tocbar {
+  /* 与 .shell 的 padding-inline 同一条线：视口宽 > max-width 时还会有额外的居中偏移 */
+  --tocbar-inset: calc((100% - min(100%, var(--grid-max-width))) / 2 + var(--grid-margin));
+
+  position: fixed;
+  top: var(--nav-h);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background-color: var(--background);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tocbar__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s16);
+  width: 100%;
+  margin: 0;
+  padding: var(--s16) var(--tocbar-inset);
+  border: 0;
+  background: transparent;
+  color: var(--color-fg);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.54;
+  letter-spacing: 0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease-out;
+}
+
+.tocbar__trigger:hover {
+  background-color: var(--secondary);
+}
+
+.tocbar__label {
+  display: flex;
+  align-items: center;
+  gap: var(--s16);
+  min-width: 0;
+}
+
+.tocbar__num {
+  flex: 0 0 auto;
+  min-width: 3ch;
+  font-family: "Anthropic Mono", monospace;
+  color: var(--color-fg-3);
+  text-transform: uppercase;
+  transition: color 0.2s ease-out;
+}
+
+.tocbar__text {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.2s ease-out;
+}
+
+.tocbar__chevron {
+  flex: 0 0 auto;
+  color: var(--color-fg);
+  transition: transform 0.3s ease-out;
+}
+
+.tocbar__chevron[data-open] {
+  transform: rotate(180deg);
+}
+
+/* 展开面板：grid-template-rows 0fr → 1fr，无需预先知道行数即可平滑撑开 */
+.tocbar__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease-out;
+}
+
+.tocbar__panel[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.tocbar__panelInner {
+  overflow: hidden;
+}
+
+.tocbar__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tocbar__item {
+  border-top: 1px solid var(--color-border);
+}
+
+.tocbar__link {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s16);
+  padding: var(--s12) var(--tocbar-inset);
+  color: var(--color-fg);
+  font-size: 13px;
+  line-height: 1.54;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: background-color 0.2s ease-out;
+}
+
+.tocbar__link:hover {
+  background-color: var(--secondary);
+}
+
+.tocbar__link[aria-current] .tocbar__num {
+  color: var(--color-fg);
+}
+
+/* hover 某一行时，其余行整体退到最浅一级 */
+.tocbar__list:has(> .tocbar__item > .tocbar__link:hover)
+  > .tocbar__item
+  > .tocbar__link:not(:hover)
+  .tocbar__num,
+.tocbar__list:has(> .tocbar__item > .tocbar__link:hover)
+  > .tocbar__item
+  > .tocbar__link:not(:hover)
+  .tocbar__text {
+  color: var(--color-fg-4);
+}
+
 /* 标题区 */
 .head {
   padding-top: var(--page-top);
   padding-bottom: var(--s64);
 }
 
-/* 手机端分节栏始终 fixed 在导航下方，需额外撑出它的高度（约 56px）以防遮住标题 */
+/* 窄屏下分节栏常驻 fixed 在导航下方，需额外撑出它的高度以防遮住标题 */
 @media (max-width: 1439.98px) {
   .head {
-    padding-top: calc(var(--page-top) + 56px);
+    padding-top: calc(var(--page-top) + var(--tocbar-h));
   }
 }
 
@@ -452,4 +594,6 @@
   --s64: 64px;
   --s80: 80px;
   --s96: 96px;
+  /* 顶部分节栏折叠态高度：16 + 16 内边距 + 20 行高 + 1 分隔线 */
+  --tocbar-h: 53px;
 }

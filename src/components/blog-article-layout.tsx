@@ -28,7 +28,6 @@ export default function BlogArticleLayout({
 }: BlogArticleProps) {
   const [selectedSection, setSelectedSection] = useState('');
   const [expandedMenu, setExpandedMenu] = useState(false);
-  const [hoveredSection, setHoveredSection] = useState<string | null>(null);
   // null = 尚未观测到 toc；false = toc 已滚出视口（或屏幕太窄不显示）；true = toc 可见
   const [tocVisible, setTocVisible] = useState<boolean | null>(null);
   const tocRef = useRef<HTMLElement>(null);
@@ -88,150 +87,69 @@ export default function BlogArticleLayout({
 
   return (
     <main>
-      {/* Collapsible section navigator - mobile and desktop - BEFORE TITLE */}
+      {/* 顶部分节栏：内容内缩到栅格容器起点，背景 / 边框 / hover 铺满整行 */}
       {sections.length > 0 && (
         <div
-          className="bg-background border-b border-border"
+          className="tocbar"
           style={{
-            position: 'fixed',
-            top: '84px',
-            left: 0,
-            right: 0,
-            zIndex: '40',
             opacity: showTopNav ? 1 : 0,
             transform: showTopNav ? 'translateY(0)' : 'translateY(-6px)',
             pointerEvents: showTopNav ? 'auto' : 'none',
             transition: 'opacity 0.25s ease-out, transform 0.25s ease-out',
           }}
         >
-          <div style={{ maxWidth: 'var(--grid-max-width)', marginInline: 'auto' }}>
-          {/* Mobile: fixed header */}
-          <div className="md:hidden">
-            {/* Header button */}
-            <button
-              onClick={() => setExpandedMenu(!expandedMenu)}
-              className="w-full flex items-center justify-between py-4 text-left focus:outline-none"
-              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
+          <button
+            type="button"
+            className="tocbar__trigger"
+            onClick={() => setExpandedMenu((open) => !open)}
+            aria-expanded={expandedMenu}
+            aria-controls="tocbar-panel"
+          >
+            <span className="tocbar__label">
+              <span className="tocbar__num">{currentSection?.number || sections[0].number}</span>
+              <span className="tocbar__text">{currentSection?.title || sections[0].title}</span>
+            </span>
+            <svg
+              className="tocbar__chevron"
+              data-open={expandedMenu || undefined}
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
             >
-              <span className="flex items-center gap-4">
-                <span style={{ color: 'var(--color-fg-3)' }}>{currentSection?.number || sections[0]?.number}</span>
-                <span className="text-foreground">{currentSection?.title || sections[0]?.title}</span>
-              </span>
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className={`transition-transform duration-300 ${expandedMenu ? 'rotate-180' : ''}`}
-                style={{ transitionProperty: 'transform', transitionDuration: '300ms', transitionTimingFunction: 'ease-out' }}
-              >
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
 
-            {/* Expanded menu - mobile only */}
-            <div
-              style={{
-                maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
-                opacity: expandedMenu ? 1 : 0,
-                transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
-                overflow: 'hidden',
-              }}
-            >
-              {sections.map((section, idx) => (
-                <button
-                  key={section.id}
-                  onClick={() => {
-                    setSelectedSection(section.id);
-                    setExpandedMenu(false);
-                    const element = document.getElementById(section.id);
-                    element?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  onMouseEnter={() => setHoveredSection(section.id)}
-                  onMouseLeave={() => setHoveredSection(null)}
-                  className={`w-full flex items-center gap-4 py-4 text-left focus:outline-none transition-colors ${
-                    idx < sections.length - 1 ? 'border-b border-border' : ''
-                  } ${
-                    hoveredSection === section.id
-                      ? 'bg-muted text-foreground'
-                      : hoveredSection
-                      ? 'text-foreground/40'
-                      : 'text-foreground/60 hover:bg-muted/30'
-                  }`}
-                  style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
-                >
-                  <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
-                  <span>{section.title}</span>
-                </button>
-              ))}
+          <div className="tocbar__panel" id="tocbar-panel" data-open={expandedMenu || undefined}>
+            <div className="tocbar__panelInner">
+              <nav aria-label="章节导航">
+                <ul className="tocbar__list">
+                  {sections.map((section) => (
+                    <li key={section.id} className="tocbar__item">
+                      <a
+                        href={`#${section.id}`}
+                        className="tocbar__link"
+                        aria-current={selectedSection === section.id ? 'location' : undefined}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          setSelectedSection(section.id);
+                          setExpandedMenu(false);
+                          document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' });
+                          window.history.replaceState(null, '', `#${section.id}`);
+                        }}
+                      >
+                        <span className="tocbar__num">{section.number}</span>
+                        <span className="tocbar__text">{section.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </div>
-          </div>
-
-          {/* Desktop: fixed header */}
-          <div className="hidden md:block">
-            {/* Header button */}
-            <button
-              onClick={() => setExpandedMenu(!expandedMenu)}
-              className="w-full flex items-center justify-between py-4 text-left focus:outline-none"
-              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
-            >
-              <span className="flex items-center gap-4">
-                <span style={{ color: 'var(--color-fg-3)' }}>{currentSection?.number || sections[0]?.number}</span>
-                <span className="text-foreground">{currentSection?.title || sections[0]?.title}</span>
-              </span>
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className={`transition-transform duration-300 ${expandedMenu ? 'rotate-180' : ''}`}
-                style={{ transitionProperty: 'transform', transitionDuration: '300ms', transitionTimingFunction: 'ease-out' }}
-              >
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
-
-            {/* Dropdown menu - desktop view */}
-            <div
-              style={{
-                maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
-                opacity: expandedMenu ? 1 : 0,
-                transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
-                overflow: 'hidden',
-              }}
-            >
-              {sections.map((section, idx) => (
-                <button
-                  key={section.id}
-                  onClick={() => {
-                    setSelectedSection(section.id);
-                    setExpandedMenu(false);
-                    const element = document.getElementById(section.id);
-                    element?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  onMouseEnter={() => setHoveredSection(section.id)}
-                  onMouseLeave={() => setHoveredSection(null)}
-                  className={`w-full flex items-center gap-4 py-4 text-left focus:outline-none transition-colors ${
-                    idx < sections.length - 1 ? 'border-b border-border' : ''
-                  } ${
-                    hoveredSection === section.id
-                      ? 'bg-muted text-foreground'
-                      : hoveredSection
-                      ? 'text-foreground/40'
-                      : 'text-foreground/60 hover:bg-muted/30'
-                  }`}
-                  style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
-                >
-                  <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
-                  <span>{section.title}</span>
-                </button>
-              ))}
-            </div>
-          </div>
           </div>
         </div>
       )}
