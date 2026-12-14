@@ -28,6 +28,7 @@ export default function BlogArticleLayout({
 }: BlogArticleProps) {
   const [selectedSection, setSelectedSection] = useState('');
   const [expandedMenu, setExpandedMenu] = useState(false);
+  const [hoveredSection, setHoveredSection] = useState<string | null>(null);
   // null = 尚未观测到 toc；false = toc 已滚出视口（或屏幕太窄不显示）；true = toc 可见
   const [tocVisible, setTocVisible] = useState<boolean | null>(null);
   const tocRef = useRef<HTMLElement>(null);
@@ -103,14 +104,13 @@ export default function BlogArticleLayout({
             transition: 'opacity 0.25s ease-out, transform 0.25s ease-out',
           }}
         >
-          <div className="shell">
           {/* Mobile: fixed header */}
-          <div className="md:hidden" style={{ position: 'relative' }}>
+          <div className="md:hidden">
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
-              className="w-full flex items-center justify-between py-4 text-left border-b border-border hover:bg-muted/50 transition-colors"
-              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
+              className="w-full flex items-center justify-between py-4 text-left border-b border-border hover:bg-muted/30 transition-colors focus:outline-none"
+              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
             >
               <span className="flex items-center gap-4">
                 <span style={{ color: 'var(--color-fg-3)' }}>{currentSection?.number || sections[0]?.number}</span>
@@ -134,14 +134,12 @@ export default function BlogArticleLayout({
             <div
               className="bg-background overflow-hidden"
               style={{
-                marginLeft: 'calc(-1 * var(--grid-margin))',
-                marginRight: 'calc(-1 * var(--grid-margin))',
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
                 transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
               }}
             >
-                {sections.map((section) => (
+                {sections.map((section, idx) => (
                   <button
                     key={section.id}
                     onClick={() => {
@@ -150,12 +148,20 @@ export default function BlogArticleLayout({
                       const element = document.getElementById(section.id);
                       element?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className={`w-full flex items-center gap-4 py-4 text-left border-b border-border transition-colors ${
-                      selectedSection === section.id
+                    onMouseEnter={() => setHoveredSection(section.id)}
+                    onMouseLeave={() => setHoveredSection(null)}
+                    className={`w-full flex items-center gap-4 py-4 text-left focus:outline-none transition-colors ${
+                      idx < sections.length - 1 ? 'border-b border-border' : ''
+                    } ${
+                      hoveredSection === section.id
                         ? 'bg-muted text-foreground'
-                        : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
+                        : hoveredSection && hoveredSection !== section.id
+                        ? 'text-foreground/40'
+                        : selectedSection === section.id
+                        ? 'bg-muted text-foreground'
+                        : 'text-foreground/60 hover:bg-muted/30'
                     }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)', marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))' }}
+                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
                   >
                     <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                     <span>{section.title}</span>
@@ -165,12 +171,12 @@ export default function BlogArticleLayout({
           </div>
 
           {/* Desktop: fixed header */}
-          <div className="hidden md:block" style={{ position: 'relative' }}>
+          <div className="hidden md:block">
             {/* Header button */}
             <button
               onClick={() => setExpandedMenu(!expandedMenu)}
-              className="w-full flex items-center justify-between py-4 text-left border-b border-border hover:bg-muted/50 transition-colors"
-              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
+              className="w-full flex items-center justify-between py-4 text-left border-b border-border hover:bg-muted/30 transition-colors focus:outline-none"
+              style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
             >
               <span className="flex items-center gap-4">
                 <span style={{ color: 'var(--color-fg-3)' }}>{currentSection?.number || sections[0]?.number}</span>
@@ -194,14 +200,12 @@ export default function BlogArticleLayout({
             <div
               className="bg-background overflow-hidden"
               style={{
-                marginLeft: 'calc(-1 * var(--grid-margin))',
-                marginRight: 'calc(-1 * var(--grid-margin))',
                 maxHeight: expandedMenu ? `${sections.length * 56}px` : '0px',
                 opacity: expandedMenu ? 1 : 0,
                 transition: 'max-height 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
               }}
             >
-                {sections.map((section) => (
+                {sections.map((section, idx) => (
                   <button
                     key={section.id}
                     onClick={() => {
@@ -210,19 +214,26 @@ export default function BlogArticleLayout({
                       const element = document.getElementById(section.id);
                       element?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className={`w-full flex items-center gap-4 py-4 text-left border-b border-border transition-colors ${
-                      selectedSection === section.id
+                    onMouseEnter={() => setHoveredSection(section.id)}
+                    onMouseLeave={() => setHoveredSection(null)}
+                    className={`w-full flex items-center gap-4 py-4 text-left focus:outline-none transition-colors ${
+                      idx < sections.length - 1 ? 'border-b border-border' : ''
+                    } ${
+                      hoveredSection === section.id
                         ? 'bg-muted text-foreground'
-                        : 'text-foreground/60 hover:text-foreground hover:bg-muted/50'
+                        : hoveredSection && hoveredSection !== section.id
+                        ? 'text-foreground/40'
+                        : selectedSection === section.id
+                        ? 'bg-muted text-foreground'
+                        : 'text-foreground/60 hover:bg-muted/30'
                     }`}
-                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)', marginLeft: 'calc(-1 * var(--grid-margin))', marginRight: 'calc(-1 * var(--grid-margin))' }}
+                    style={{ fontFamily: '"Anthropic Mono", monospace', fontSize: '13px', paddingLeft: 'var(--grid-margin)', paddingRight: 'var(--grid-margin)' }}
                   >
                     <span style={{ color: 'var(--color-fg-3)', minWidth: '1.5em' }}>{section.number}</span>
                     <span>{section.title}</span>
                   </button>
                 ))}
             </div>
-          </div>
           </div>
         </div>
       )}
