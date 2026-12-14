@@ -1,4 +1,5 @@
 import BlogArticleLayout from '@/components/blog-article-layout';
+import type { Metadata } from 'next';
 import fs from 'fs';
 import path from 'path';
 
@@ -22,6 +23,36 @@ export function generateStaticParams() {
   return files.map((file: string) => ({
     slug: file.replace('.md', ''),
   }));
+}
+
+// 浏览器标签页标题：文章标题 \ Christurbo
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const filePath = path.join(BLOG_DIR, `${slug}.md`);
+
+  try {
+    const content = fs.readFileSync(filePath, 'utf-8');
+    const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---\n/);
+    const titleLine = frontmatterMatch?.[1]
+      .split('\n')
+      .find((line) => line.trim().startsWith('title:'));
+    const title = titleLine
+      ?.split(':')
+      .slice(1)
+      .join(':')
+      .trim()
+      .replace(/^["']|["']$/g, '');
+
+    return {
+      title: title ? `${title} \\ Christurbo` : '博客 \\ Christurbo',
+    };
+  } catch {
+    return { title: '博客 \\ Christurbo' };
+  }
 }
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {

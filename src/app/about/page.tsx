@@ -3,7 +3,7 @@ import Link from 'next/link';
 import '@/styles/about.css';
 
 export const metadata: Metadata = {
-  title: '关于我 — Christurbo',
+  title: '关于我 \\ Christurbo',
   description:
     'Chris 的个人介绍：对技术保持好奇，关注人工智能、软件工程与工业技术，保持开放，独立思考，持续实践。',
 };

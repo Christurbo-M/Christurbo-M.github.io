@@ -1,6 +1,11 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import BlogList, { BlogListStatic } from '@/components/blog-list';
 import { getAllBlogPosts } from '@/lib/markdown';
+
+export const metadata: Metadata = {
+  title: '博客 \\ Christurbo',
+};
 
 // 静态导出要求动态路由必须声明可预渲染的参数
 export const dynamicParams = false;
